@@ -1,0 +1,2261 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Calculator, Target, Calendar, TrendingUp, DollarSign, AlertCircle, Settings2, BarChart3, Zap, Plus, Trash2, ChevronDown, PieChart, Play, Music } from 'lucide-react';
+
+// ==========================================
+// INSTRUMENT DATA DEFINITIONS
+// ==========================================
+const INSTRUMENTS_DATA = [
+  {
+    id: 'piano',
+    name: 'Grand Piano',
+    category: 'Keyboards',
+    family: 'Chordophone / Percussion',
+    origin: 'Italy (circa 1700)',
+    era: 'Baroque / Classical',
+    description: 'An acoustic, stringed musical instrument in which the strings are struck by wooden hammers coated with felt, producing a wide dynamic range.',
+    facts: [
+      'Invented by Bartolomeo Cristofori, who was unsatisfied by the lack of volume control on the harpsichord.',
+      'A standard piano has 88 keys: 52 white keys (naturals) and 36 black keys (accidentals).',
+      'The word "Piano" is a shortened form of "pianoforte", which literally means "soft-loud".'
+    ],
+    specs: {
+      material: 'Spruce wood, Cast iron plate, Steel strings',
+      pitchRange: 'A0 to C8 (Over 7 octaves)',
+      avgLength: '1.5m to 2.7m (Grand)',
+    },
+    color: 'from-amber-955 to-neutral-950',
+    accentColor: 'amber-500',
+    audioStyle: 'piano',
+    baseFreq: 261.63, // Middle C
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="30" width="160" height="110" rx="10" fill="#1e293b" />
+        <path d="M20 120 C40 120, 50 40, 140 40 C170 40, 180 80, 180 120 Z" fill="#0f172a" />
+        {/* Piano Lid Open */}
+        <line x1="40" y1="40" x2="160" y2="15" stroke="#b45309" strokeWidth="6" strokeLinecap="round" />
+        <line x1="140" y1="40" x2="140" y2="100" stroke="#f59e0b" strokeWidth="3" />
+        {/* Golden Soundboard Details */}
+        <path d="M60 80 Q100 60 140 80" stroke="#d97706" strokeWidth="2" fill="none" opacity="0.6"/>
+        <path d="M65 90 Q100 70 135 90" stroke="#d97706" strokeWidth="2" fill="none" opacity="0.6"/>
+        <path d="M70 100 Q100 80 130 100" stroke="#d97706" strokeWidth="2" fill="none" opacity="0.6"/>
+        {/* Key Bed */}
+        <rect x="18" y="130" width="164" height="25" rx="3" fill="#ffffff" stroke="#475569" strokeWidth="2" />
+        {/* Key Lines */}
+        {[...Array(17)].map((_, i) => (
+          <line key={i} x1={23 + i * 9.5} y1="130" x2={23 + i * 9.5} y2="155" stroke="#94a3b8" strokeWidth="1" />
+        ))}
+        {/* Black Keys */}
+        {[1, 2, 4, 5, 6, 8, 9, 11, 12, 13, 15].map((idx) => (
+          <rect key={idx} x={19.5 + idx * 9.5} y="130" width="6" height="15" fill="#020617" rx="1" />
+        ))}
+        {/* Pedals */}
+        <rect x="80" y="165" width="40" height="8" rx="2" fill="#475569" />
+        <path d="M90 165 L90 175 M100 165 L100 175 M110 165 L110 175" stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" />
+      </svg>
+    )
+  },
+  {
+    id: 'organ',
+    name: 'Pipe Organ',
+    category: 'Keyboards',
+    family: 'Wind Instrument / Keyboard',
+    origin: 'Ancient Greece (3rd century BC)',
+    era: 'Renaissance / Baroque / Romantic',
+    description: 'The "King of Instruments", a keyboard instrument that produces sound by driving pressurized air through specialized wood or metal pipes selected via stop-knobs.',
+    facts: [
+      'The largest pipe organ in the world is the Boardwalk Hall Auditorium Organ, boasting over 33,000 pipes.',
+      'Unlike pianos, pipe organ keys do not respond to strike speed (touch velocity); volume is regulated instead by dynamic swell boxes.',
+      'Organ pipes can range in size from under a centimeter to over 9.7 meters (32 feet) tall!'
+    ],
+    specs: {
+      material: 'Lead-tin alloys, Oak, Pine, Brass valves',
+      pitchRange: 'C-2 to C8 (Up to 10 octaves with stops)',
+      avgLength: 'Varies dramatically (often integrated into church architecture)',
+    },
+    color: 'from-slate-850 to-indigo-950',
+    accentColor: 'indigo-400',
+    audioStyle: 'organ',
+    baseFreq: 130.81, // C3 (resonant low tone)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="15" width="170" height="170" rx="8" fill="#1e1b4b" stroke="#312e81" strokeWidth="2" />
+        {/* Organ Pipes */}
+        {[
+          { x: 30, h: 100, w: 10 }, { x: 44, h: 110, w: 10 }, { x: 58, h: 120, w: 10 },
+          { x: 72, h: 130, w: 10 }, { x: 86, h: 140, w: 12 }, { x: 102, h: 140, w: 12 },
+          { x: 118, h: 130, w: 10 }, { x: 132, h: 120, w: 10 }, { x: 146, h: 110, w: 10 },
+          { x: 160, h: 100, w: 10 }
+        ].map((pipe, i) => (
+          <g key={i}>
+            {/* Metal pipes */}
+            <rect x={pipe.x} y={150 - pipe.h} width={pipe.w} height={pipe.h} fill="url(#metalGradient)" rx="2" stroke="#475569" strokeWidth="1" />
+            {/* Embouchure/triangle details */}
+            <path d={`M${pipe.x + 1} ${140} L${pipe.x + pipe.w/2} ${145} L${pipe.x + pipe.w - 1} ${140} Z`} fill="#1e293b" />
+          </g>
+        ))}
+        {/* Pipe Organ Keyboards (Dual Manuals) */}
+        <rect x="25" y="152" width="150" height="12" fill="#ffffff" stroke="#334155" strokeWidth="1" />
+        <rect x="25" y="166" width="150" height="12" fill="#ffffff" stroke="#334155" strokeWidth="1" />
+        {/* Keyboard divisions */}
+        {[...Array(15)].map((_, i) => (
+          <line key={i} x1={30 + i * 10} y1="152" x2={30 + i * 10} y2="178" stroke="#cbd5e1" strokeWidth="1" />
+        ))}
+        <defs>
+          <linearGradient id="metalGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#94a3b8" />
+            <stop offset="50%" stopColor="#f1f5f9" />
+            <stop offset="100%" stopColor="#475569" />
+          </linearGradient>
+        </defs>
+      </svg>
+    )
+  },
+  {
+    id: 'harpsichord',
+    name: 'Harpsichord',
+    category: 'Keyboards',
+    family: 'Plucked Keyboard Chordophone',
+    origin: 'Europe (late Middle Ages)',
+    era: 'Renaissance / Baroque',
+    description: 'A keyboard instrument distinguished by strings being plucked with small quills or plectra rather than struck with hammers, producing a bright, buzzing, and crystalline acoustic tone.',
+    facts: [
+      'Unlike a piano, pressing keys harder on a harpsichord does not increase dynamic volume; the plucking velocity remains completely uniform.',
+      'Many historic harpsichords have "inverted" keys where the naturals are black (ebony) and the accidentals are white (ivory or bone).',
+      'The harpsichord was the foundational direct leader of the Baroque orchestra, serving as the core "basso continuo" instrument.'
+    ],
+    specs: {
+      material: 'Lightweight cypress or fir wood, Raven quill plectra',
+      pitchRange: 'G1 to F5 (4.5 to 5 octaves)',
+      avgLength: '2.0m to 2.5m',
+    },
+    color: 'from-amber-900 to-stone-900',
+    accentColor: 'amber-400',
+    audioStyle: 'harpsichord',
+    baseFreq: 261.63, // Middle C
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="30" width="170" height="140" rx="4" fill="#5c2d13" stroke="#291305" strokeWidth="3" />
+        {/* Inner soundboard lid detail */}
+        <path d="M18 115 L18 35 L120 35 C150 35, 175 60, 175 115 Z" fill="#b45309" stroke="#78350f" />
+        <ellipse cx="90" cy="75" rx="16" ry="10" fill="#fef08a" stroke="#ca8a04" />
+        {/* Plucked strings */}
+        {[...Array(14)].map((_, i) => (
+          <line key={i} x1={30 + i * 6} y1="38" x2={30 + i * 6} y2={70 + i * 3} stroke="#f59e0b" strokeWidth="0.75" opacity="0.6" />
+        ))}
+        {/* Harpsichord Key Bed - Inverted Keyboard style */}
+        <rect x="25" y="125" width="150" height="25" rx="2" fill="#1e293b" stroke="#0f172a" strokeWidth="2" />
+        {/* Key Lines (Black keys) */}
+        {[...Array(16)].map((_, i) => (
+          <line key={i} x1={30 + i * 9.3} y1="125" x2={30 + i * 9.3} y2="150" stroke="#475569" strokeWidth="1" />
+        ))}
+        {/* Inverted Accidentals (White Keys) */}
+        {[1, 2, 4, 5, 6, 8, 9, 11, 12, 13].map((idx) => (
+          <rect key={idx} x={26.5 + idx * 9.3} y="125" width="6" height="15" fill="#f8fafc" rx="1" />
+        ))}
+      </svg>
+    )
+  },
+  {
+    id: 'violin',
+    name: 'Violin',
+    category: 'Strings',
+    family: 'Acoustic String Instrument',
+    origin: 'Italy (early 16th century)',
+    era: 'Renaissance / Baroque / Classical',
+    description: 'Sometimes known as a fiddle, the violin is a wooden chordophone of the violin family. Most violins have a hollow wooden body and four strings tuned in perfect fifths.',
+    facts: [
+      'Playing the violin burns approximately 170 calories per hour—equivalent to a brisk walk.',
+      'The modern bow typically uses horsehair, specifically from male horses in cold climates, which is coarser and grips strings better.',
+      'The most expensive violin in the world, the "Messiah Stradivarius", is valued at around $20 million.'
+    ],
+    specs: {
+      material: 'Spruce top, Maple back and sides, Ebony fingerboard',
+      pitchRange: 'G3 to A7 (Nearly 4 octaves)',
+      avgLength: '60 cm (Full size)',
+    },
+    color: 'from-amber-900 to-amber-950',
+    accentColor: 'orange-500',
+    audioStyle: 'violin',
+    baseFreq: 293.66, // D4
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Neck / Fingerboard */}
+        <rect x="94" y="20" width="12" height="120" fill="#2d1500" rx="1" />
+        <rect x="96" y="20" width="8" height="85" fill="#000000" />
+        <path d="M92 20 L108 20 L104 10 L96 10 Z" fill="#2d1500" />
+        {/* Pegs */}
+        <circle cx="89" cy="25" r="3" fill="#000" />
+        <circle cx="89" cy="35" r="3" fill="#000" />
+        <circle cx="111" cy="30" r="3" fill="#000" />
+        <circle cx="111" cy="40" r="3" fill="#000" />
+        {/* Violin Body */}
+        {/* Upper bouts */}
+        <path d="M75 100 C75 75, 125 75, 125 100" fill="#854d0e" stroke="#451a03" strokeWidth="2" />
+        {/* Lower bouts */}
+        <path d="M65 140 C65 110, 75 110, 75 100 C75 100, 125 100, 125 100 C125 110, 135 110, 135 140 C135 175, 65 175, 65 140" fill="#854d0e" stroke="#451a03" strokeWidth="2" />
+        {/* F-Holes */}
+        <path d="M83 115 Q80 125 85 135 M85 135 C88 140 84 142 81 138" stroke="#000" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M117 115 Q120 125 115 135 M115 135 C112 140 116 142 119 138" stroke="#000" strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* Tailpiece */}
+        <path d="M95 138 L105 138 L102 165 L98 165 Z" fill="#1a0f00" />
+        {/* Bridge */}
+        <rect x="88" y="132" width="24" height="4" rx="1" fill="#fef08a" />
+        {/* Strings */}
+        <line x1="97" y1="20" x2="97" y2="138" stroke="#cbd5e1" strokeWidth="1" opacity="0.9" />
+        <line x1="99" y1="20" x2="99" y2="138" stroke="#cbd5e1" strokeWidth="1" opacity="0.9" />
+        <line x1="101" y1="20" x2="101" y2="138" stroke="#cbd5e1" strokeWidth="1" opacity="0.9" />
+        <line x1="103" y1="20" x2="103" y2="138" stroke="#cbd5e1" strokeWidth="1" opacity="0.9" />
+        {/* Bow (drawn intersecting diagonally) */}
+        <line x1="45" y1="150" x2="155" y2="80" stroke="#78350f" strokeWidth="3" strokeLinecap="round" />
+        <line x1="46" y1="148" x2="156" y2="78" stroke="#fef08a" strokeWidth="1" />
+      </svg>
+    )
+  },
+  {
+    id: 'cello',
+    name: 'Cello',
+    category: 'Strings',
+    family: 'Acoustic Bowed String Instrument',
+    origin: 'Italy (circa 1530)',
+    era: 'Baroque / Classical / Romantic / Modern',
+    description: 'The violoncello (cello) is a bowed string instrument with a deep, resonant tone. It is much larger than the violin, tuned an octave lower, and played upright resting on an endpin.',
+    facts: [
+      'The cello is historically the closest instrument in range and timbre to the human voice.',
+      'Unlike violins, cellists play sitting down, gripping the instrument’s shoulders between their knees.',
+      'J.S. Bach’s Cello Suites are considered some of the most profound musical works ever composed for a solo acoustic instrument.'
+    ],
+    specs: {
+      material: 'Spruce, Maple back, Ebony fingerboard, Steel endpin',
+      pitchRange: 'C2 to A5 (Over 3.5 octaves)',
+      avgLength: '121 cm (body and neck)',
+    },
+    color: 'from-orange-955 to-neutral-900',
+    accentColor: 'amber-600',
+    audioStyle: 'cello',
+    baseFreq: 130.81, // C3 (Low resonant register)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Cello Endpin */}
+        <line x1="100" y1="170" x2="100" y2="192" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="100" cy="190" r="3" fill="#020617" />
+        {/* Neck / Fingerboard */}
+        <rect x="93" y="10" width="14" height="110" fill="#1c1917" rx="1" />
+        <rect x="95" y="10" width="10" height="80" fill="#000000" />
+        <path d="M91 10 L109 10 L105 2 L95 2 Z" fill="#292524" />
+        {/* Large Pegs */}
+        <line x1="84" y1="12" x2="94" y2="12" stroke="#000" strokeWidth="3" />
+        <line x1="84" y1="24" x2="94" y2="24" stroke="#000" strokeWidth="3" />
+        <line x1="106" y1="18" x2="116" y2="18" stroke="#000" strokeWidth="3" />
+        <line x1="106" y1="30" x2="116" y2="30" stroke="#000" strokeWidth="3" />
+        {/* Cello Body (Larger, more rounded shoulders) */}
+        <path d="M72 100 C72 70, 128 70, 128 100 C128 115, 138 120, 138 140 C138 175, 62 175, 62 140 C62 120, 72 115, 72 100" fill="#78350f" stroke="#451a03" strokeWidth="2.5" />
+        {/* Resonating F-Holes */}
+        <path d="M80 120 Q76 130 82 140 M82 140 C85 145 81 147 78 143" stroke="#000" strokeWidth="2" strokeLinecap="round" fill="none" />
+        <path d="M120 120 Q124 130 118 140 M118 140 C115 145 119 147 122 143" stroke="#000" strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* Bridge */}
+        <rect x="86" y="138" width="28" height="5" rx="1" fill="#fef08a" />
+        {/* Heavy Cello Strings */}
+        <line x1="96" y1="10" x2="96" y2="148" stroke="#94a3b8" strokeWidth="1.5" opacity="0.9" />
+        <line x1="99" y1="10" x2="99" y2="148" stroke="#94a3b8" strokeWidth="1.5" opacity="0.9" />
+        <line x1="101" y1="10" x2="101" y2="148" stroke="#e2e8f0" strokeWidth="1.5" opacity="0.9" />
+        <line x1="104" y1="10" x2="104" y2="148" stroke="#e2e8f0" strokeWidth="1.5" opacity="0.9" />
+      </svg>
+    )
+  },
+  {
+    id: 'harp',
+    name: 'Concert Harp',
+    category: 'Strings',
+    family: 'Plucked Multi-string Chordophone',
+    origin: 'Ancient Mesopotamia / Egypt (pedals in 1720)',
+    era: 'Classical / Romantic / Modern Orchestral',
+    description: 'A large triangular stringed instrument featuring 47 parallel strings plucked by the fingers. Pitch configuration is adjusted on-the-fly using 7 double-action foot pedals.',
+    facts: [
+      'The concert harp has 47 strings which are color-coded to help players find notes: all C strings are red, and all F strings are black or blue.',
+      'The base pedals physically change the tension on the strings to adjust their tuning to flats, naturals, or sharps.',
+      'Harps have been associated with divine symbolism since antiquity, appearing frequently in royal Irish emblems and ancient scriptures.'
+    ],
+    specs: {
+      material: 'Hard maple frame, Spruce soundboard, Nylon & steel strings',
+      pitchRange: 'Cb1 to G7 (Over 6.5 octaves)',
+      avgLength: '180 cm high, 120 cm deep',
+    },
+    color: 'from-amber-900 to-indigo-950',
+    accentColor: 'amber-400',
+    audioStyle: 'harp',
+    baseFreq: 261.63, // C4
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Triangular Frame */}
+        <path d="M40 170 L40 30 C40 30, 80 20, 160 55 C150 70, 120 120, 45 170" stroke="#ca8a04" strokeWidth="6" strokeLinecap="round" fill="none" />
+        {/* Heavy Pillar Column */}
+        <line x1="155" y1="55" x2="40" y2="170" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="155" cy="55" r="4" fill="#fbbf24" />
+        {/* Soundboard Column base */}
+        <rect x="34" y="166" width="20" height="8" rx="2" fill="#78350f" />
+        {/* Harp parallel strings with colored markers */}
+        {[...Array(11)].map((_, i) => {
+          let color = '#cbd5e1'; // Silver strings
+          if (i === 2 || i === 9) color = '#f43f5e'; // Red C strings
+          if (i === 6) color = '#38bdf8'; // Blue F strings
+          return (
+            <line key={i} x1="40" y1={40 + i * 11} x2={142 - i * 8.5} y2={60 + i * 8} stroke={color} strokeWidth="1" opacity="0.85" />
+          );
+        })}
+        {/* Pedals */}
+        <line x1="38" y1="172" x2="33" y2="175" stroke="#cbd5e1" strokeWidth="3" />
+        <line x1="44" y1="172" x2="41" y2="175" stroke="#cbd5e1" strokeWidth="3" />
+        <line x1="50" y1="172" x2="49" y2="175" stroke="#cbd5e1" strokeWidth="3" />
+      </svg>
+    )
+  },
+  {
+    id: 'trumpet',
+    name: 'Trumpet',
+    category: 'Brass',
+    family: 'Labrophone (lip-vibrated)',
+    origin: 'Ancient civilizations (Modern valves in 1818)',
+    era: 'Classical / Romantic / Jazz / Modern',
+    description: 'A brass instrument with a flared bell and a bright, piercing tone. Pitch is controlled by vibrating the lips into a cup-shaped mouthpiece and pressing three valves.',
+    facts: [
+      'The trumpet is one of the oldest instruments, with examples dating back to 1500 BC found in Tutankhamun’s tomb.',
+      'If you uncoiled a trumpet completely, its tubing would stretch out to roughly 1.5 meters (4 feet 10 inches) long.',
+      'Famous jazz musician Miles Davis is widely considered one of the most influential trumpet players of all time.'
+    ],
+    specs: {
+      material: 'Yellow or Gold Brass',
+      pitchRange: 'F#3 to D6 (Almost 3 octaves)',
+      avgLength: '48 cm (folded)',
+    },
+    color: 'from-amber-600 to-yellow-900',
+    accentColor: 'yellow-500',
+    audioStyle: 'trumpet',
+    baseFreq: 349.23, // F4
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Tubes (Main Loop) */}
+        <path d="M30 90 L140 90 A 10 10 0 0 1 150 100 L150 110 A 10 10 0 0 1 140 120 L50 120 A 10 10 0 0 1 40 110" stroke="#eab308" strokeWidth="6" strokeLinecap="round" fill="none" />
+        {/* Second Inner Loop */}
+        <path d="M60 105 L130 105 A 5 5 0 0 1 135 110 L135 115 A 5 5 0 0 1 130 120" stroke="#ca8a04" strokeWidth="4" strokeLinecap="round" fill="none" />
+        {/* Mouthpiece */}
+        <path d="M15 90 L30 90 M15 87 L15 93" stroke="#f1f5f9" strokeWidth="3" />
+        <path d="M10 85 L15 90 L10 95 Z" fill="#e2e8f0" />
+        {/* Valves */}
+        <rect x="80" y="65" width="6" height="45" fill="#ca8a04" stroke="#a16207" strokeWidth="1" />
+        <rect x="90" y="65" width="6" height="45" fill="#ca8a04" stroke="#a16207" strokeWidth="1" />
+        <rect x="100" y="65" width="6" height="45" fill="#ca8a04" stroke="#a16207" strokeWidth="1" />
+        {/* Valve caps/buttons */}
+        <circle cx="83" cy="60" r="4" fill="#cbd5e1" />
+        <circle cx="93" cy="60" r="4" fill="#cbd5e1" />
+        <circle cx="103" cy="60" r="4" fill="#cbd5e1" />
+        {/* Bell Connection */}
+        <path d="M40 110 L30 110 C25 110, 20 120, 20 135 C20 150, 45 155, 55 155" stroke="#eab308" strokeWidth="6" strokeLinecap="round" fill="none" />
+        {/* Flared Bell */}
+        <path d="M25 135 C25 135, 10 145, 10 165 C30 175, 55 170, 55 155 Z" fill="#eab308" stroke="#ca8a04" strokeWidth="2" />
+        <ellipse cx="32" cy="162" rx="22" ry="7" transform="rotate(-15 32 162)" fill="#ca8a04" opacity="0.8" />
+      </svg>
+    )
+  },
+  {
+    id: 'trombone',
+    name: 'Trombone',
+    category: 'Brass',
+    family: 'Labrophone (sliding-valveless)',
+    origin: 'Europe (circa 15th century)',
+    era: 'Renaissance / Classical / Romantic / Jazz',
+    description: 'An exceptionally unique brass instrument featuring a telescopic slide mechanism to seamlessly change pitch, allowing smooth glissandos and rich low harmonic overtones.',
+    facts: [
+      'The trombone’s original medieval name was the "Sackbut", which roughly translates to "push-pull".',
+      'The slide has seven basic positions to adjust the column length of vibrating air, requiring precise muscular memory.',
+      'Unlike trumpets, trombones do not utilize valves, making them one of the few wind instruments capable of a true continuous pitch glide.'
+    ],
+    specs: {
+      material: 'Lacquered Brass, Chrome-plated slide inner tubes',
+      pitchRange: 'E2 to F5 (3 octaves)',
+      avgLength: '2.7 meters of uncoiled tubing',
+    },
+    color: 'from-amber-700 to-amber-950',
+    accentColor: 'amber-400',
+    audioStyle: 'trombone',
+    baseFreq: 146.83, // D3 (Deep brass slide)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-20 100 100)">
+          {/* Main Bell Body */}
+          <path d="M30 60 L140 60 L140 100" stroke="#f59e0b" strokeWidth="5" strokeLinecap="round" fill="none" />
+          <path d="M140 100 C140 100, 160 110, 175 125 C185 135, 190 150, 190 155 Z" fill="#f59e0b" stroke="#d97706" strokeWidth="1" />
+          <ellipse cx="180" cy="150" rx="15" ry="5" transform="rotate(25 180 150)" fill="#b45309" />
+          {/* Telescopic Slide Outer Assembly */}
+          <path d="M40 75 L150 75 A 8 8 0 0 1 158 83 L158 87 A 8 8 0 0 1 150 95 L20 95" stroke="#d97706" strokeWidth="4" strokeLinecap="round" fill="none" />
+          {/* Slide Handle */}
+          <rect x="75" y="70" width="4" height="30" fill="#94a3b8" rx="1" />
+          <line x1="20" y1="95" x2="35" y2="95" stroke="#cbd5e1" strokeWidth="2" />
+        </g>
+      </svg>
+    )
+  },
+  {
+    id: 'frenchhorn',
+    name: 'French Horn',
+    category: 'Brass',
+    family: 'Coiled Valve Brass',
+    origin: 'Germany / France (valves added in 1815)',
+    era: 'Baroque / Classical / Romantic / Film Orchestral',
+    description: 'An intricately coiled circular brass instrument renowned for its velvety, noble, and deeply expressive voice, combining a small funnel mouthpiece with a colossal flared bell.',
+    facts: [
+      'The French horn is notoriously difficult to play; its tubing is over 3.7 meters (12 feet) long and coiled into a circle.',
+      'Unlike other brass performers, players insert their right hand directly inside the flared bell to mute and control the pitch/intonation.',
+      'The instrument is structurally a "German horn"; its English classification as "French" remains a historic misnomer.'
+    ],
+    specs: {
+      material: 'Yellow brass, Nickel silver valves',
+      pitchRange: 'F1 to F5 (4 octaves)',
+      avgLength: '3.7m uncoiled tubing',
+    },
+    color: 'from-amber-800 to-amber-950',
+    accentColor: 'amber-500',
+    audioStyle: 'frenchhorn',
+    baseFreq: 195.99, // G3 (warm, mellow low brass)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Coiled tubes */}
+        <circle cx="95" cy="100" r="38" stroke="#ca8a04" strokeWidth="4" fill="none" />
+        <circle cx="95" cy="100" r="32" stroke="#eab308" strokeWidth="3.5" fill="none" />
+        <circle cx="95" cy="100" r="26" stroke="#ca8a04" strokeWidth="3" fill="none" />
+        {/* Inner small loop tubing */}
+        <path d="M90 74 C90 74, 98 64, 108 74 L108 90" stroke="#a16207" strokeWidth="2.5" fill="none" />
+        {/* Lead pipe mouthpiece */}
+        <path d="M40 85 L65 80" stroke="#cbd5e1" strokeWidth="3" />
+        <circle cx="38" cy="86" r="3" fill="#e2e8f0" />
+        {/* Rotary Valves */}
+        <circle cx="85" cy="90" r="4" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
+        <circle cx="95" cy="90" r="4" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
+        <circle cx="105" cy="90" r="4" fill="#475569" stroke="#cbd5e1" strokeWidth="1" />
+        {/* Flared Bell pointing left/down */}
+        <path d="M127 115 L145 130 C155 140, 160 155, 155 162 C148 168, 130 162, 115 145 Z" fill="#eab308" stroke="#ca8a04" strokeWidth="1.5" />
+        <ellipse cx="134" cy="154" rx="20" ry="8" transform="rotate(-30 134 154)" fill="#ca8a04" />
+      </svg>
+    )
+  },
+  {
+    id: 'flute',
+    name: 'Concert Flute',
+    category: 'Woodwinds',
+    family: 'Woodwind / Aerophone (reedless)',
+    origin: 'Ancient Germany (Boehm system 1847)',
+    era: 'Classical / Romantic / Modern',
+    description: 'A reedless wind instrument that produces its sound from the flow of air across an opening (embouchure). Known for its airy, elegant, and agile sonic qualities.',
+    facts: [
+      'Early historical flutes were made of bone, wood, or clay. Modern concert flutes are primarily made of metal (silver, gold, or platinum).',
+      'The flute is played horizontally, which is why it is often called a transverse flute.',
+      'The flute requires more air from the performer than almost any other instrument, including the tuba!'
+    ],
+    specs: {
+      material: 'Sterling Silver, Nickel Silver, or Gold plating',
+      pitchRange: 'C4 to D7 (3 octaves)',
+      avgLength: '67 cm',
+    },
+    color: 'from-slate-700 to-slate-900',
+    accentColor: 'sky-400',
+    audioStyle: 'flute',
+    baseFreq: 523.25, // C5 (higher register)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Transverse Body */}
+        <g transform="rotate(-30 100 100)">
+          <rect x="20" y="95" width="160" height="8" rx="2" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+          {/* Headjoint Lip Plate */}
+          <rect x="35" y="92" width="12" height="14" rx="2" fill="#94a3b8" />
+          <ellipse cx="41" cy="95" rx="3" ry="1.5" fill="#475569" />
+          {/* Tone Holes / Keys */}
+          {[...Array(12)].map((_, i) => (
+            <circle key={i} cx={60 + i * 9} cy="99" r="3" fill="#f1f5f9" stroke="#64748b" strokeWidth="1" />
+          ))}
+          {/* Keys Mechanism rods */}
+          <line x1="55" y1="94" x2="165" y2="94" stroke="#64748b" strokeWidth="1" />
+          {/* Joints */}
+          <line x1="52" y1="95" x2="52" y2="103" stroke="#475569" strokeWidth="1.5" />
+          <line x1="150" y1="95" x2="150" y2="103" stroke="#475569" strokeWidth="1.5" />
+        </g>
+      </svg>
+    )
+  },
+  {
+    id: 'saxophone',
+    name: 'Saxophone',
+    category: 'Woodwinds',
+    family: 'Woodwind / Aerophone (single-reed)',
+    origin: 'Belgium (invented in 1846)',
+    era: 'Romantic / Military Bands / Jazz / Rock',
+    description: 'A conical metal wind instrument invented by Adolphe Sax. Though constructed from brass, it is classified as a woodwind because sound is generated by a vibrating cane reed.',
+    facts: [
+      'The saxophone was intentionally designed to bridge the acoustic gap between orchestral string/woodwind speed and brass section projection.',
+      'Though heavily associated with jazz, the saxophone was originally patented as an army band and symphonic concert pitch booster.',
+      'It contains a conical bore (widening tube), which is what produces its distinctively warm, rich, and speech-like overtone register.'
+    ],
+    specs: {
+      material: 'Yellow Brass, Leather pads, Natural Cane Reed',
+      pitchRange: 'Bb3 to F#6 (Almost 3 octaves)',
+      avgLength: '66 cm (Alto)',
+    },
+    color: 'from-yellow-800 to-amber-950',
+    accentColor: 'yellow-500',
+    audioStyle: 'saxophone',
+    baseFreq: 220.00, // A3 (Warm, reedy mid-range)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Sax Neck Crook */}
+        <path d="M45 40 Q40 40 42 55 L50 80" stroke="#ca8a04" strokeWidth="4" strokeLinecap="round" fill="none" />
+        <rect x="42" y="34" width="6" height="8" rx="1" fill="#78350f" /> {/* Mouthpiece */}
+        {/* Conical Sax Main body tube */}
+        <path d="M50 78 L70 145 C73 155, 82 170, 95 170 C110 170, 115 150, 115 130 C115 110, 102 90, 100 85" stroke="#eab308" strokeWidth="8" strokeLinecap="round" fill="none" />
+        {/* Sax Bell Flare */}
+        <path d="M96 90 L115 65 C122 55, 134 55, 142 64 C148 70, 148 82, 140 90 L113 118" fill="#eab308" stroke="#ca8a04" strokeWidth="2" />
+        <ellipse cx="132" cy="74" rx="16" ry="8" transform="rotate(-35 132 74)" fill="#ca8a04" />
+        {/* Mechanism rods and keycaps */}
+        <line x1="56" y1="80" x2="72" y2="140" stroke="#854d0e" strokeWidth="1.5" />
+        {[88, 100, 112, 124, 136].map((y, i) => (
+          <circle key={i} cx={55 + i*1.3} cy={y} r="3" fill="#cbd5e1" stroke="#475569" strokeWidth="1" />
+        ))}
+      </svg>
+    )
+  },
+  {
+    id: 'clarinet',
+    name: 'Clarinet',
+    category: 'Woodwinds',
+    family: 'Woodwind / Aerophone (single-reed)',
+    origin: 'Germany (circa 1700)',
+    era: 'Baroque / Classical / Romantic / Jazz',
+    description: 'A cylindrical woodwind instrument fitted with a single reed mouthpiece. Celebrated for its fluid agility, vast dynamic capacity, and extremely rich, dark low-register tone (chalumeau).',
+    facts: [
+      'The clarinet is the only woodwind instrument featuring a cylindrical bore that behaves acoustically as a closed pipe, overblowing at twelfths instead of octaves.',
+      'Historically, classical virtuoso Wolfgang Amadeus Mozart fell in love with its sound and pioneered much of its early solo repertoire.',
+      'Though professional clarinets are crafted from rare Grenadilla wood (African Blackwood), student instruments are molded from sturdy ABS resin.'
+    ],
+    specs: {
+      material: 'Grenadilla Wood, Silver-plated keys, Cane reed',
+      pitchRange: 'E3 to C7 (Nearly 4 octaves)',
+      avgLength: '66 cm (Bb Soprano)',
+    },
+    color: 'from-stone-900 to-neutral-950',
+    accentColor: 'stone-400',
+    audioStyle: 'clarinet',
+    baseFreq: 293.66, // D4 (woody, warm mid-range)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(45 100 100)">
+          {/* Clarinet Mouthpiece */}
+          <path d="M96 25 L104 25 L101 10 L99 10 Z" fill="#0f172a" />
+          <rect x="97.5" y="16" width="5" height="8" rx="0.5" fill="#ca8a04" stroke="#a16207" strokeWidth="0.5" /> {/* ligature */}
+          {/* Main Cylindrical wood barrel */}
+          <rect x="95" y="25" width="10" height="120" fill="#18181b" stroke="#09090b" strokeWidth="1" />
+          {/* Metal barrel rings */}
+          <rect x="94" y="32" width="12" height="3" fill="#cbd5e1" />
+          <rect x="94" y="125" width="12" height="3" fill="#cbd5e1" />
+          {/* Keywork Details */}
+          {[45, 60, 75, 90, 105, 118].map((y, i) => (
+            <g key={i}>
+              <line x1="91" y1={y} x2="95" y2={y} stroke="#cbd5e1" strokeWidth="1.5" />
+              <circle cx="90" cy={y} r="2" fill="#cbd5e1" />
+              <circle cx="100" cy={y - 3} r="1.5" fill="#cbd5e1" />
+            </g>
+          ))}
+          {/* Flared Bell */}
+          <path d="M95 145 L105 145 L112 170 L88 170 Z" fill="#18181b" stroke="#09090b" strokeWidth="1.5" />
+          <ellipse cx="100" cy="170" rx="12" ry="3.5" fill="#000" />
+        </g>
+      </svg>
+    )
+  },
+  {
+    id: 'snare',
+    name: 'Snare Drum',
+    category: 'Percussion',
+    family: 'Membranophone',
+    origin: 'Europe (derived from medieval tabor)',
+    era: 'Medieval / Military / Orchestral / Rock',
+    description: 'A prominent percussion instrument that produces a sharp, staccato sound due to the vibration of metal wires (snares) stretched across the bottom drumhead.',
+    facts: [
+      'The iconic "buzz" sound comes from the metal snare wires underneath, which vibrate against the bottom head when struck.',
+      'Snares were originally used in military bands to communicate coordinates and commands during combat.',
+      'Modern snare drumheads are synthetic (Mylar), but historically they were made from calfskin or sheepskin.'
+    ],
+    specs: {
+      material: 'Maple wood or Brass shell, Steel hoops, Mylar heads',
+      pitchRange: 'Indeterminate / Highly customizable',
+      avgLength: '35 cm diameter, 14 cm depth',
+    },
+    color: 'from-rose-900 to-rose-950',
+    accentColor: 'rose-500',
+    audioStyle: 'snare',
+    baseFreq: 150, // Impact pitch
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Drum Shell Side */}
+        <path d="M30 80 L30 130 C30 150, 170 150, 170 130 L170 80 Z" fill="#991b1b" stroke="#450a0a" strokeWidth="2" />
+        {/* Tension Rods / Lugs */}
+        {[50, 70, 90, 110, 130, 150].map((x, i) => (
+          <g key={i}>
+            <line x1={x} y1="80" x2={x} y2="135" stroke="#94a3b8" strokeWidth="2" />
+            <rect x={x - 2} y="78" width="4" height="6" fill="#cbd5e1" />
+            <rect x={x - 2} y="131" width="4" height="6" fill="#cbd5e1" />
+          </g>
+        ))}
+        {/* Bottom Rim */}
+        <ellipse cx="100" cy="133" rx="70" ry="12" fill="none" stroke="#64748b" strokeWidth="3" />
+        {/* Top Rim */}
+        <ellipse cx="100" cy="80" rx="70" ry="12" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="3" />
+        <ellipse cx="100" cy="80" rx="66" ry="10" fill="#f8fafc" />
+        {/* Snare strainer switch details */}
+        <rect x="25" y="95" width="6" height="15" fill="#64748b" />
+        <circle cx="28" cy="98" r="2" fill="#cbd5e1" />
+        {/* Drumsticks crossed */}
+        <line x1="30" y1="140" x2="160" y2="60" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="160" cy="60" r="3.5" fill="#d97706" />
+        <line x1="170" y1="140" x2="40" y2="60" stroke="#d97706" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="40" cy="60" r="3.5" fill="#d97706" />
+      </svg>
+    )
+  },
+  {
+    id: 'xylophone',
+    name: 'Xylophone',
+    category: 'Percussion',
+    family: 'Idiophone (struck resonating bar)',
+    origin: 'Southeast Asia / Africa (ancient origins)',
+    era: 'Classical / Folk / Modern Orchestral',
+    description: 'A pitched percussion instrument consisting of wooden bars of varying lengths tuned to specific notes and struck with specialized mallets.',
+    facts: [
+      'The word "Xylophone" stems from two Greek words: "Xylon" (wood) and "Phone" (sound or voice).',
+      'Beneath each bar sits a tuned resonator tube (usually metal) that amplifies the note and prolongs its natural ringing decay.',
+      'The arrangement of xylophone bars closely mirrors the layout of a traditional piano keyboard, featuring upper accidentals.'
+    ],
+    specs: {
+      material: 'Rosewood or Padauk bars, Aluminum resonator tubes',
+      pitchRange: 'F3 to C7 (3.5 to 4 octaves)',
+      avgLength: '120 cm (Standard concert frame)',
+    },
+    color: 'from-rose-950 to-neutral-900',
+    accentColor: 'rose-400',
+    audioStyle: 'xylophone',
+    baseFreq: 523.25, // High C
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Xylophone Frame */}
+        <polygon points="20,130 180,110 180,140 20,160" fill="#2d1500" stroke="#1c1917" strokeWidth="1.5" />
+        {/* Resonator Tubes underneath */}
+        {[
+          {x: 30, h: 42, w: 8}, {x: 48, h: 38, w: 8}, {x: 66, h: 34, w: 8},
+          {x: 84, h: 30, w: 8}, {x: 102, h: 26, w: 8}, {x: 120, h: 22, w: 8},
+          {x: 138, h: 18, w: 8}, {x: 156, h: 14, w: 8}
+        ].map((tube, i) => (
+          <rect key={i} x={tube.x} y={135 - tube.h} width={tube.w} height={tube.h} fill="#64748b" stroke="#334155" strokeWidth="0.5" />
+        ))}
+        {/* Wooden Keys */}
+        {[
+          {x: 25, h: 65, w: 14}, {x: 43, h: 61, w: 14}, {x: 61, h: 57, w: 14},
+          {x: 79, h: 53, w: 14}, {x: 97, h: 49, w: 14}, {x: 115, h: 45, w: 14},
+          {x: 133, h: 41, w: 14}, {x: 151, h: 37, w: 14}
+        ].map((key, i) => (
+          <rect key={i} x={key.x} y={130 - key.h/2} width={key.w} height={key.h} fill="#7c2d12" rx="1.5" stroke="#451a03" strokeWidth="1" />
+        ))}
+        {/* Mallets crossed */}
+        <g transform="rotate(-10 100 100)">
+          <line x1="45" y1="165" x2="135" y2="75" stroke="#f1f5f9" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="135" cy="75" r="5" fill="#f43f5e" />
+          <line x1="145" y1="165" x2="55" y2="75" stroke="#f1f5f9" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="55" cy="75" r="5" fill="#f43f5e" />
+        </g>
+      </svg>
+    )
+  },
+  {
+    id: 'timpani',
+    name: 'Timpani',
+    category: 'Percussion',
+    family: 'Resonant Orchestral Kettle Drum',
+    origin: 'Middle East / Europe (pedals introduced in 1870)',
+    era: 'Baroque / Classical / Romantic / Film scoring',
+    description: 'Also known as kettle drums, these are massive, bowl-shaped copper percussion instruments tuned to precise notes using mechanical foot pedal tension adjustments.',
+    facts: [
+      'Timpani are unique among percussion drums because they are tuned to play precise musical pitches (unlike bass or snare drums).',
+      'The giant kettle bowl is engineered almost entirely of pure hand-hammered copper to achieve maximum acoustic depth.',
+      'A timpanist frequently places their ear close to the drum head during concert performances to silently retune them using a foot pedal.'
+    ],
+    specs: {
+      material: 'Hammered Copper bowl, synthetic or calfskin head, steel frame',
+      pitchRange: 'C2 to C3 (Standard 32" down to 23")',
+      avgLength: 'Diameter ranges from 50 cm to 82 cm',
+    },
+    color: 'from-amber-900 to-amber-950',
+    accentColor: 'amber-600',
+    audioStyle: 'timpani',
+    baseFreq: 110.00, // A2 (Deep, booming impact)
+    renderGraphic: () => (
+      <svg viewBox="0 0 200 200" className="w-full h-full drop-shadow-xl" fill="none" xmlns="http://www.w3.org/2000/svg">
+        {/* Base spider stand legs */}
+        <path d="M60 160 L40 185 M140 160 L160 185 M100 150 L100 185" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+        {/* Base support pedal column */}
+        <rect x="94" y="145" width="12" height="35" fill="#334155" />
+        <rect x="88" y="175" width="24" height="6" rx="2" fill="#1e293b" />
+        {/* Copper Bowl Kettle body */}
+        <path d="M40 75 L40 100 C40 135, 160 135, 160 100 L160 75 Z" fill="#b45309" stroke="#78350f" strokeWidth="2.5" />
+        {/* Metal tuning lugs */}
+        {[45, 65, 85, 115, 135, 155].map((x, i) => (
+          <line key={i} x1={x} y1="75" x2={x} y2="100" stroke="#cbd5e1" strokeWidth="1.5" />
+        ))}
+        {/* Head and steel rim */}
+        <ellipse cx="100" cy="74" rx="63" ry="14" fill="#94a3b8" stroke="#475569" strokeWidth="3" />
+        <ellipse cx="100" cy="74" rx="60" ry="12" fill="#f8fafc" />
+        {/* Timpani Mallets on side */}
+        <g transform="translate(15, 10)">
+          <line x1="30" y1="40" x2="65" y2="65" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="65" cy="65" r="5" fill="#f1f5f9" stroke="#cbd5e1" strokeWidth="1" />
+        </g>
+      </svg>
+    )
+  }
+];
+
+// Chromatic scale frequency multipliers (base C = 1.0)
+const SCALE_NOTES = [
+  { label: 'C', mult: 1.0000, isBlack: false },
+  { label: 'C#', mult: 1.0595, isBlack: true },
+  { label: 'D', mult: 1.1225, isBlack: false },
+  { label: 'D#', mult: 1.1892, isBlack: true },
+  { label: 'E', mult: 1.2599, isBlack: false },
+  { label: 'F', mult: 1.3348, isBlack: false },
+  { label: 'F#', mult: 1.4142, isBlack: true },
+  { label: 'G', mult: 1.4983, isBlack: false },
+  { label: 'G#', mult: 1.5874, isBlack: true },
+  { label: 'A', mult: 1.6818, isBlack: false },
+  { label: 'A#', mult: 1.7818, isBlack: true },
+  { label: 'B', mult: 1.8877, isBlack: false },
+  { label: 'C2', mult: 2.0000, isBlack: false },
+];
+
+// Custom trigger profiles for non-keyboard categories
+const STRING_CONFIG = [
+  { name: 'String IV (Low)', mult: 0.75, note: 'G' },
+  { name: 'String III', mult: 1.00, note: 'D' },
+  { name: 'String II', mult: 1.50, note: 'A' },
+  { name: 'String I (High)', mult: 2.25, note: 'E' }
+];
+
+const PERCUSSION_PADS = [
+  { name: 'Strike Center (Deep)', mult: 0.8, pitchLabel: 'Low Thud' },
+  { name: 'Strike Rim (Crisp)', mult: 1.2, pitchLabel: 'Rim Click' },
+  { name: 'Flam (Double Impact)', mult: 1.0, pitchLabel: 'Double Strike', roll: true },
+  { name: 'Roll (Rapid Tap)', mult: 1.5, pitchLabel: 'Buzz Roll', roll: true }
+];
+
+// ==========================================
+// AUDIO SYNTHESIS ENGINE (WEB AUDIO API)
+// ==========================================
+class SoundSynth {
+  constructor() {
+    this.ctx = null;
+  }
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  playNote(type, freq = 440) {
+    this.init();
+    const now = this.ctx.currentTime;
+    
+    // Master volume node
+    const masterGain = this.ctx.createGain();
+    masterGain.gain.setValueAtTime(0, now);
+    masterGain.connect(this.ctx.destination);
+
+    switch (type) {
+      case 'piano': {
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const osc3 = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        osc3.type = 'sawtooth';
+        osc3.frequency.setValueAtTime(freq * 3, now);
+
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        const g3 = this.ctx.createGain();
+
+        g1.gain.setValueAtTime(0.6, now);
+        g2.gain.setValueAtTime(0.25, now);
+        g3.gain.setValueAtTime(0.08, now);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        osc3.connect(g3);
+
+        g1.connect(subGain);
+        g2.connect(subGain);
+        g3.connect(subGain);
+
+        subGain.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
+        masterGain.gain.exponentialRampToValueAtTime(0.1, now + 0.4);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc3.start(now);
+
+        osc1.stop(now + 1.3);
+        osc2.stop(now + 1.3);
+        osc3.stop(now + 1.3);
+        break;
+      }
+      case 'organ': {
+        const harmFreqs = [freq, freq * 2, freq * 3, freq * 4];
+        const harmGains = [0.4, 0.35, 0.2, 0.15];
+        const oscillators = [];
+
+        harmFreqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gainNode = this.ctx.createGain();
+          
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          
+          gainNode.gain.setValueAtTime(harmGains[idx], now);
+          osc.connect(gainNode);
+          gainNode.connect(masterGain);
+          
+          osc.start(now);
+          osc.stop(now + 1.1);
+          oscillators.push(osc);
+        });
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.7, now + 0.05);
+        masterGain.gain.setValueAtTime(0.7, now + 0.85);
+        masterGain.gain.linearRampToValueAtTime(0.001, now + 1.1);
+        break;
+      }
+      case 'harpsichord': {
+        const osc = this.ctx.createOscillator();
+        const pluckTransient = this.ctx.createOscillator();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        pluckTransient.type = 'triangle';
+        pluckTransient.frequency.setValueAtTime(freq * 4.05, now);
+
+        const hpf = this.ctx.createBiquadFilter();
+        hpf.type = 'highpass';
+        hpf.frequency.setValueAtTime(500, now);
+
+        const mainGain = this.ctx.createGain();
+        const clickGain = this.ctx.createGain();
+
+        mainGain.gain.setValueAtTime(0.5, now);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+        clickGain.gain.setValueAtTime(0.4, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+        osc.connect(hpf).connect(mainGain).connect(masterGain);
+        pluckTransient.connect(clickGain).connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.9, now + 0.01);
+        masterGain.gain.exponentialRampToValueAtTime(0.1, now + 0.3);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+        osc.start(now);
+        pluckTransient.start(now);
+        osc.stop(now + 0.8);
+        pluckTransient.stop(now + 0.8);
+        break;
+      }
+      case 'violin': {
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        lfo.frequency.setValueAtTime(6, now);
+        lfoGain.gain.setValueAtTime(5, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1000, now);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.6, now + 0.15);
+        masterGain.gain.setValueAtTime(0.6, now + 0.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        lfo.start(now);
+        osc.start(now);
+        lfo.stop(now + 1.0);
+        osc.stop(now + 1.0);
+        break;
+      }
+      case 'cello': {
+        const osc = this.ctx.createOscillator();
+        const subOsc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        subOsc.type = 'triangle';
+        subOsc.frequency.setValueAtTime(freq * 0.5, now);
+
+        lfo.frequency.setValueAtTime(5.2, now);
+        lfoGain.gain.setValueAtTime(4, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(750, now);
+
+        const g1 = this.ctx.createGain();
+        const g2 = this.ctx.createGain();
+        g1.gain.setValueAtTime(0.5, now);
+        g2.gain.setValueAtTime(0.4, now);
+
+        osc.connect(g1).connect(filter);
+        subOsc.connect(g2).connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.7, now + 0.22);
+        masterGain.gain.setValueAtTime(0.7, now + 0.7);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+
+        lfo.start(now);
+        osc.start(now);
+        subOsc.start(now);
+        
+        lfo.stop(now + 1.2);
+        osc.stop(now + 1.2);
+        subOsc.stop(now + 1.2);
+        break;
+      }
+      case 'harp': {
+        const osc = this.ctx.createOscillator();
+        const pGain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        pGain.gain.setValueAtTime(0.7, now);
+        pGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+        osc.connect(pGain).connect(masterGain);
+        masterGain.gain.setValueAtTime(1.0, now);
+
+        osc.start(now);
+        osc.stop(now + 1.2);
+        break;
+      }
+      case 'trumpet': {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'peaking';
+        filter.Q.setValueAtTime(5, now);
+        filter.frequency.setValueAtTime(200, now);
+        filter.frequency.exponentialRampToValueAtTime(2000, now + 0.08);
+        filter.frequency.exponentialRampToValueAtTime(900, now + 0.45);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.7, now + 0.05);
+        masterGain.gain.setValueAtTime(0.7, now + 0.5);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+        osc.start(now);
+        osc.stop(now + 0.9);
+        break;
+      }
+      case 'trombone': {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.linearRampToValueAtTime(freq * 0.92, now + 0.4);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(150, now);
+        filter.frequency.exponentialRampToValueAtTime(1400, now + 0.12);
+        filter.frequency.exponentialRampToValueAtTime(550, now + 0.5);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.75, now + 0.08);
+        masterGain.gain.setValueAtTime(0.75, now + 0.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+
+        osc.start(now);
+        osc.stop(now + 1.1);
+        break;
+      }
+      case 'frenchhorn': {
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'sawtooth';
+        osc2.frequency.setValueAtTime(freq * 1.01, now); // Warm chorus detune
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(250, now);
+        filter.frequency.exponentialRampToValueAtTime(650, now + 0.25);
+        filter.frequency.exponentialRampToValueAtTime(350, now + 0.7);
+
+        const g1 = this.ctx.createGain();
+        g1.gain.setValueAtTime(0.6, now);
+
+        osc1.connect(g1);
+        osc2.connect(g1);
+        g1.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.7, now + 0.15);
+        masterGain.gain.setValueAtTime(0.7, now + 0.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.0);
+        osc2.stop(now + 1.0);
+        break;
+      }
+      case 'flute': {
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        lfo.frequency.setValueAtTime(5.5, now);
+        lfoGain.gain.setValueAtTime(2.5, now);
+
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.65, now + 0.12);
+        masterGain.gain.setValueAtTime(0.65, now + 0.55);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+        lfo.start(now);
+        osc.start(now);
+        lfo.stop(now + 0.9);
+        osc.stop(now + 0.9);
+        break;
+      }
+      case 'saxophone': {
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        lfo.frequency.setValueAtTime(5.8, now);
+        lfoGain.gain.setValueAtTime(4.5, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        const bandpass = this.ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.Q.setValueAtTime(1.8, now);
+        bandpass.frequency.setValueAtTime(800, now);
+        bandpass.frequency.exponentialRampToValueAtTime(1400, now + 0.15);
+        bandpass.frequency.exponentialRampToValueAtTime(600, now + 0.55);
+
+        osc.connect(bandpass);
+        bandpass.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.68, now + 0.1);
+        masterGain.gain.setValueAtTime(0.68, now + 0.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        lfo.start(now);
+        osc.start(now);
+        lfo.stop(now + 0.95);
+        osc.stop(now + 0.95);
+        break;
+      }
+      case 'clarinet': {
+        const osc = this.ctx.createOscillator();
+        const lfo = this.ctx.createOscillator();
+        const lfoGain = this.ctx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now);
+
+        lfo.frequency.setValueAtTime(4.8, now);
+        lfoGain.gain.setValueAtTime(2.2, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(850, now);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.gain.linearRampToValueAtTime(0.65, now + 0.06);
+        masterGain.gain.setValueAtTime(0.65, now + 0.6);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+        lfo.start(now);
+        osc.start(now);
+        lfo.stop(now + 0.9);
+        osc.stop(now + 0.9);
+        break;
+      }
+      case 'snare': {
+        const bufferSize = this.ctx.sampleRate * 0.35;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const noiseFilter = this.ctx.createBiquadFilter();
+        noiseFilter.type = 'highpass';
+        noiseFilter.frequency.setValueAtTime(1000, now);
+
+        const noiseEnvelope = this.ctx.createGain();
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseEnvelope);
+        noiseEnvelope.connect(masterGain);
+
+        const osc = this.ctx.createOscillator();
+        const oscEnvelope = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
+
+        osc.connect(oscEnvelope);
+        oscEnvelope.connect(masterGain);
+
+        noiseEnvelope.gain.setValueAtTime(0.7, now);
+        noiseEnvelope.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+
+        oscEnvelope.gain.setValueAtTime(0.8, now);
+        oscEnvelope.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+        masterGain.gain.setValueAtTime(1.0, now);
+
+        noise.start(now);
+        osc.start(now);
+
+        noise.stop(now + 0.35);
+        osc.stop(now + 0.35);
+        break;
+      }
+      case 'xylophone': {
+        const osc = this.ctx.createOscillator();
+        const metalOvertones = this.ctx.createOscillator();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        metalOvertones.type = 'sine';
+        metalOvertones.frequency.setValueAtTime(freq * 3.12, now);
+
+        const mainGain = this.ctx.createGain();
+        const overtoneGain = this.ctx.createGain();
+
+        mainGain.gain.setValueAtTime(0.8, now);
+        mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        overtoneGain.gain.setValueAtTime(0.4, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(mainGain).connect(masterGain);
+        metalOvertones.connect(overtoneGain).connect(masterGain);
+
+        masterGain.gain.setValueAtTime(1.0, now);
+
+        osc.start(now);
+        metalOvertones.start(now);
+
+        osc.stop(now + 0.3);
+        metalOvertones.stop(now + 0.1);
+        break;
+      }
+      case 'timpani': {
+        const osc = this.ctx.createOscillator();
+        const strikeClick = this.ctx.createOscillator();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.2);
+
+        strikeClick.type = 'sine';
+        strikeClick.frequency.setValueAtTime(freq * 4.5, now);
+
+        const boomGain = this.ctx.createGain();
+        const clickGain = this.ctx.createGain();
+
+        boomGain.gain.setValueAtTime(0.9, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+        clickGain.gain.setValueAtTime(0.6, now);
+        clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+        osc.connect(boomGain).connect(masterGain);
+        strikeClick.connect(clickGain).connect(masterGain);
+
+        masterGain.gain.setValueAtTime(1.0, now);
+
+        osc.start(now);
+        strikeClick.start(now);
+        osc.stop(now + 0.9);
+        strikeClick.stop(now + 0.08);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+}
+
+const synthInstance = new SoundSynth();
+
+// ==========================================
+// MAIN COMPONENT
+// ==========================================
+export default function App() {
+  const [activeTab, setActiveTab] = useState('library'); // 'library' | 'practice' | 'flashcards'
+  const [selectedInst, setSelectedInst] = useState(INSTRUMENTS_DATA[0]);
+  const [filterCategory, setFilterCategory] = useState('All');
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [activeAudioId, setActiveAudioId] = useState(null);
+  
+  // Realtime Playing Keyboard States
+  const [activeNote, setActiveNote] = useState(null);
+  const [activeStringIndex, setActiveStringIndex] = useState(null);
+  const [activePercPad, setActivePercPad] = useState(null);
+
+  // Hearing Practice (Ear Training) States
+  const [quizState, setQuizState] = useState('idle'); // 'idle' | 'playing' | 'answered'
+  const [targetInstrument, setTargetInstrument] = useState(null);
+  const [quizOptions, setQuizOptions] = useState([]);
+  const [userSelection, setUserSelection] = useState(null);
+  const [quizFeedback, setQuizFeedback] = useState('');
+  const [score, setScore] = useState(0);
+  const [totalAttempts, setTotalAttempts] = useState(0);
+  const [currentStreak, setCurrentStreak] = useState(0);
+  const [showHint, setShowHint] = useState(false);
+
+  // Flashcards (Knowledge Practice) States
+  const [flashQuizState, setFlashQuizState] = useState('idle'); // 'idle' | 'playing' | 'answered'
+  const [targetFlashInst, setTargetFlashInst] = useState(null);
+  const [flashOptions, setFlashOptions] = useState([]);
+  const [userFlashSelection, setUserFlashSelection] = useState(null);
+  const [flashFeedback, setFlashFeedback] = useState('');
+  const [flashScore, setFlashScore] = useState(0);
+  const [flashTotalAttempts, setFlashTotalAttempts] = useState(0);
+  const [flashStreak, setFlashStreak] = useState(0);
+  const [clueType, setClueType] = useState('description'); // 'description' | 'fact' | 'specs'
+
+  // Filter Categories list
+  const categories = ['All', 'Strings', 'Woodwinds', 'Brass', 'Percussion', 'Keyboards'];
+
+  const filteredInstruments = filterCategory === 'All'
+    ? INSTRUMENTS_DATA
+    : INSTRUMENTS_DATA.filter(inst => inst.category === filterCategory);
+
+  // Play Sound Utility
+  const handlePlaySound = (audioStyle, freq, id = null) => {
+    try {
+      synthInstance.playNote(audioStyle, freq);
+      setIsPlayingAudio(true);
+      if (id) setActiveAudioId(id);
+      
+      setTimeout(() => {
+        setIsPlayingAudio(false);
+        setActiveAudioId(null);
+      }, 950);
+    } catch (e) {
+      console.error("Audio Synthesis Error: ", e);
+    }
+  };
+
+  // Dedicated Note Trigger for Interactive Keyboard
+  const triggerKeyboardNote = (audioStyle, baseFreq, multiplier, noteName) => {
+    const targetFreq = baseFreq * multiplier;
+    setActiveNote(noteName);
+    try {
+      synthInstance.playNote(audioStyle, targetFreq);
+      setIsPlayingAudio(true);
+    } catch (e) {
+      console.error(e);
+    }
+    setTimeout(() => {
+      setIsPlayingAudio(false);
+      setActiveNote(null);
+    }, 350);
+  };
+
+  // Ear Practice Setup Game
+  const startNewQuizQuestion = () => {
+    const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+    const target = INSTRUMENTS_DATA[randomIndex];
+    setTargetInstrument(target);
+
+    const optionsSet = new Set([target.id]);
+    while (optionsSet.size < Math.min(3, INSTRUMENTS_DATA.length)) {
+      const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+      optionsSet.add(INSTRUMENTS_DATA[optionIndex].id);
+    }
+    
+    const shuffledOptions = Array.from(optionsSet)
+      .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
+      .sort(() => Math.random() - 0.5);
+
+    setQuizOptions(shuffledOptions);
+    setUserSelection(null);
+    setQuizFeedback('');
+    setShowHint(false);
+    setQuizState('playing');
+
+    setTimeout(() => {
+      handlePlaySound(target.audioStyle, target.baseFreq);
+    }, 400);
+  };
+
+  const handleReplayTarget = () => {
+    if (targetInstrument) {
+      handlePlaySound(targetInstrument.audioStyle, targetInstrument.baseFreq);
+    }
+  };
+
+  const handleAnswerSelect = (instId) => {
+    if (quizState === 'answered') return;
+
+    setUserSelection(instId);
+    setTotalAttempts(prev => prev + 1);
+
+    if (instId === targetInstrument.id) {
+      setScore(prev => prev + 1);
+      setCurrentStreak(prev => prev + 1);
+      setQuizFeedback('Correct! Amazing ears! 🎉');
+    } else {
+      setCurrentStreak(0);
+      setQuizFeedback(`Oops! That's incorrect. It was actually the ${targetInstrument.name}. 🎵`);
+    }
+
+    setQuizState('answered');
+  };
+
+  // Flashcards Setup & Methods
+  const startNewFlashcard = () => {
+    const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+    const target = INSTRUMENTS_DATA[randomIndex];
+    setTargetFlashInst(target);
+
+    // Pick random clue type to keep quiz unique
+    const types = ['description', 'fact', 'specs'];
+    const chosenType = types[Math.floor(Math.random() * types.length)];
+    setClueType(chosenType);
+
+    const optionsSet = new Set([target.id]);
+    while (optionsSet.size < Math.min(4, INSTRUMENTS_DATA.length)) {
+      const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+      optionsSet.add(INSTRUMENTS_DATA[optionIndex].id);
+    }
+
+    const shuffledOptions = Array.from(optionsSet)
+      .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
+      .sort(() => Math.random() - 0.5);
+
+    setFlashOptions(shuffledOptions);
+    setUserFlashSelection(null);
+    setFlashFeedback('');
+    setFlashQuizState('playing');
+  };
+
+  const handleFlashAnswerSelect = (instId) => {
+    if (flashQuizState === 'answered') return;
+
+    setUserFlashSelection(instId);
+    setFlashTotalAttempts(prev => prev + 1);
+
+    if (instId === targetFlashInst.id) {
+      setFlashScore(prev => prev + 1);
+      setFlashStreak(prev => prev + 1);
+      setFlashFeedback('Spectacular Knowledge! 🎉');
+      // Play a quick satisfying tone of the correct instrument
+      handlePlaySound(targetFlashInst.audioStyle, targetFlashInst.baseFreq);
+    } else {
+      setFlashStreak(0);
+      setFlashFeedback(`Not quite! The correct answer was the ${targetFlashInst.name}.`);
+    }
+
+    setFlashQuizState('answered');
+  };
+
+  // Helper to extract clue text based on chosen clue type
+  const getClueText = () => {
+    if (!targetFlashInst) return '';
+    if (clueType === 'description') {
+      return targetFlashInst.description;
+    } else if (clueType === 'fact') {
+      // Pick one of the three facts randomly
+      return `Fascinating Fact: "${targetFlashInst.facts[1] || targetFlashInst.facts[0]}"`;
+    } else {
+      return `Specification Blueprint:\n• Key Materials: ${targetFlashInst.specs.material}\n• Pitch Range: ${targetFlashInst.specs.pitchRange}\n• Origin History: ${targetFlashInst.origin}`;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-zinc-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-black">
+      {/* HEADER SECTION */}
+      <header className="border-b border-slate-800/80 backdrop-blur-md sticky top-0 z-50 bg-slate-950/80">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/30">
+              <svg className="w-8 h-8 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+                Symphonia
+              </h1>
+              <p className="text-xs text-slate-400">Interactive Instruments & Ear Training Gym</p>
+            </div>
+          </div>
+
+          {/* MAIN TABS NAVIGATION */}
+          <div className="flex flex-wrap bg-slate-900 p-1.5 rounded-xl border border-slate-800 justify-center gap-1 sm:gap-0">
+            <button
+              onClick={() => setActiveTab('library')}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all ${
+                activeTab === 'library'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              Instrument Library
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('practice');
+                if (quizState === 'idle') {
+                  startNewQuizQuestion();
+                }
+              }}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all flex items-center gap-1.5 ${
+                activeTab === 'practice'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <span>👂 Hearing Practice</span>
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab('flashcards');
+                if (flashQuizState === 'idle') {
+                  startNewFlashcard();
+                }
+              }}
+              className={`px-4 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all flex items-center gap-1.5 ${
+                activeTab === 'flashcards'
+                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10'
+                  : 'text-slate-400 hover:text-slate-100'
+              }`}
+            >
+              <span>🎴 Flashcard Gym</span>
+              <span className="bg-amber-500/20 text-amber-400 text-[10px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded border border-amber-500/30">
+                New
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* AUDIO VISUALIZER FLOATER (Acts when audio plays) */}
+      <div className={`fixed right-6 bottom-6 z-50 bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3 shadow-2xl transition-all duration-300 transform ${isPlayingAudio ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'}`}>
+        <div className="flex items-center gap-1.5 h-8 w-12 justify-center">
+          <div className="w-1 bg-amber-500 rounded-full h-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+          <div className="w-1 bg-amber-500 rounded-full h-2/3 animate-bounce" style={{ animationDelay: '0.3s' }} />
+          <div className="w-1 bg-amber-500 rounded-full h-5/6 animate-bounce" style={{ animationDelay: '0.2s' }} />
+          <div className="w-1 bg-amber-500 rounded-full h-1/3 animate-bounce" style={{ animationDelay: '0.4s' }} />
+        </div>
+        <p className="text-xs font-semibold text-slate-300">Synthesizing audio...</p>
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        
+        {/* TAB 1: INSTRUMENT LIBRARY */}
+        {activeTab === 'library' && (
+          <div className="space-y-8 animate-fadeIn">
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2 pb-2 overflow-x-auto scrollbar-none">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setFilterCategory(cat)}
+                  className={`px-4 py-2 rounded-xl text-xs font-medium tracking-wide border transition-all whitespace-nowrap ${
+                    filterCategory === cat
+                      ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                      : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            {/* Grid and Detail Showcase */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              
+              {/* Left Column: Instruments List Grid */}
+              <div className="lg:col-span-5 space-y-4">
+                <h2 className="text-lg font-semibold tracking-wide text-slate-400">Select Instrument ({filteredInstruments.length})</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 max-h-[720px] overflow-y-auto pr-2 custom-scroll">
+                  {filteredInstruments.map((inst) => {
+                    const isSelected = selectedInst.id === inst.id;
+                    return (
+                      <div
+                        key={inst.id}
+                        onClick={() => {
+                          setSelectedInst(inst);
+                          handlePlaySound(inst.audioStyle, inst.baseFreq, inst.id);
+                        }}
+                        className={`group relative overflow-hidden p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center gap-4 ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-slate-900 to-slate-900/60 border-amber-500/50 shadow-lg shadow-amber-500/5'
+                            : 'bg-slate-900/40 border-slate-800/80 hover:bg-slate-900/80 hover:border-slate-700/80'
+                        }`}
+                      >
+                        {isSelected && (
+                          <div className={`absolute inset-0 bg-gradient-to-br ${inst.color} opacity-10 pointer-events-none transition-opacity`} />
+                        )}
+
+                        {/* Interactive Tiny Play Indicator */}
+                        <div className="relative w-16 h-16 bg-slate-950 rounded-xl border border-slate-800/80 flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
+                          {inst.renderGraphic()}
+                          
+                          {/* Audio Play Hover Button */}
+                          <div className={`absolute inset-0 flex items-center justify-center bg-black/60 transition-opacity ${
+                            activeAudioId === inst.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                          }`}>
+                            {activeAudioId === inst.id ? (
+                              <div className="flex gap-0.5 items-end h-6">
+                                <span className="w-0.5 bg-amber-400 h-full animate-bounce" />
+                                <span className="w-0.5 bg-amber-400 h-2/3 animate-bounce" style={{animationDelay:'0.1s'}} />
+                                <span className="w-0.5 bg-amber-400 h-1/2 animate-bounce" style={{animationDelay:'0.2s'}} />
+                              </div>
+                            ) : (
+                              <svg className="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                              </svg>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Text Brief */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start gap-1">
+                            <h3 className={`font-semibold truncate transition-colors ${isSelected ? 'text-amber-400' : 'text-slate-100'}`}>
+                              {inst.name}
+                            </h3>
+                            <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">{inst.category}</span>
+                          </div>
+                          <p className="text-xs text-slate-400 truncate mt-0.5">{inst.family}</p>
+                          <p className="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-700" />
+                            {inst.origin}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Complete Detailed Instrument Showcase + PLAYABLE KEYBOARDS */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className={`relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-b ${selectedInst.color} p-6 md:p-8`}>
+                  {/* Backdrop glowing gradient */}
+                  <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+
+                  {/* Top Level Info */}
+                  <div className="flex flex-col md:flex-row gap-8 items-center pb-6 border-b border-slate-800/85">
+                    <div className="w-40 h-44 bg-slate-950/70 p-4 rounded-2xl border border-slate-800 flex-shrink-0 flex items-center justify-center relative shadow-2xl">
+                      {selectedInst.renderGraphic()}
+                      <span className="absolute bottom-2 right-2 bg-slate-900/90 text-[10px] text-slate-400 font-bold px-2 py-0.5 rounded-md border border-slate-800">
+                        {selectedInst.category}
+                      </span>
+                    </div>
+
+                    <div className="flex-1 text-center md:text-left space-y-3">
+                      <div className="space-y-1">
+                        <span className="text-xs uppercase font-extrabold tracking-widest text-amber-500">
+                          {selectedInst.family}
+                        </span>
+                        <h2 className="text-3xl font-black tracking-tight text-white">{selectedInst.name}</h2>
+                      </div>
+                      <p className="text-sm text-slate-300 leading-relaxed max-w-lg">
+                        {selectedInst.description}
+                      </p>
+
+                      <div className="pt-1 flex flex-wrap gap-2 justify-center md:justify-start">
+                        <button
+                          onClick={() => handlePlaySound(selectedInst.audioStyle, selectedInst.baseFreq, selectedInst.id)}
+                          className="px-5 py-2.5 bg-slate-950/85 border border-slate-700 hover:border-slate-500 hover:bg-slate-950 text-slate-100 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-2 shadow-lg active:translate-y-0.5"
+                        >
+                          <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                          </svg>
+                          Play Default Pitch
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ==========================================================
+                      DYNAMIC CATEGORY PLAYING INTERFACE (KEYBOARDS TO TRIGGERS)
+                      ========================================================== */}
+                  <div className="mt-6 p-5 rounded-2xl bg-slate-950/70 border border-slate-800/80 shadow-inner relative">
+                    <div className="absolute top-3 right-3 flex items-center gap-1.5 text-[10px] text-amber-400 font-bold tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                      <Music className="w-3.5 h-3.5 animate-pulse" />
+                      <span>PERFORMANCE ZONE</span>
+                    </div>
+
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-1">
+                      Interactive Play Deck 
+                      <span className="text-[11px] text-slate-500 font-normal normal-case"> - Tap triggers below to orchestrate:</span>
+                    </h3>
+
+                    {/* DYNAMIC VIEW FOR KEYBOARD FAMILY */}
+                    {selectedInst.category === 'Keyboards' && (
+                      <div className="space-y-4">
+                        <div className="relative h-32 flex justify-center bg-slate-950 p-2 rounded-xl border border-slate-800 select-none overflow-x-auto">
+                          <div className="flex relative h-full">
+                            {SCALE_NOTES.map((note) => {
+                              if (note.isBlack) return null;
+                              const isActive = activeNote === note.label;
+                              return (
+                                <button
+                                  key={note.label}
+                                  onClick={() => triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, note.mult, note.label)}
+                                  className={`relative w-10 sm:w-12 h-full border-r border-slate-300 rounded-b-md transition-all ${
+                                    isActive 
+                                      ? 'bg-amber-400 translate-y-0.5' 
+                                      : 'bg-white hover:bg-neutral-100'
+                                  }`}
+                                  style={{ zIndex: 1 }}
+                                >
+                                  <span className="absolute bottom-1.5 left-0 right-0 text-[10px] font-bold text-slate-800 text-center">
+                                    {note.label}
+                                  </span>
+                                </button>
+                              );
+                            })}
+
+                            {/* Overlaid Black Keys */}
+                            {SCALE_NOTES.map((note, index) => {
+                              if (!note.isBlack) return null;
+                              const isActive = activeNote === note.label;
+                              
+                              // Approximate offset placement for standard piano spacing
+                              const leftOffset = (index === 1) ? 32 : (index === 3) ? 80 : (index === 6) ? 176 : (index === 8) ? 224 : (index === 10) ? 272 : 0;
+                              
+                              return (
+                                <button
+                                  key={note.label}
+                                  onClick={() => triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, note.mult, note.label)}
+                                  className={`absolute w-6 sm:w-8 h-3/5 rounded-b transition-all border border-black ${
+                                    isActive
+                                      ? 'bg-amber-500 translate-y-0.5'
+                                      : 'bg-neutral-900 hover:bg-neutral-800'
+                                  }`}
+                                  style={{
+                                    left: `${leftOffset}px`,
+                                    zIndex: 10,
+                                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.5)'
+                                  }}
+                                >
+                                  <span className="absolute bottom-1 left-0 right-0 text-[8px] font-bold text-white text-center">
+                                    {note.label}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-slate-500 text-center italic">Authentic chromatic layout. Tap any key to synthesize custom pitch registers.</p>
+                      </div>
+                    )}
+
+                    {/* DYNAMIC VIEW FOR STRING FAMILY */}
+                    {selectedInst.category === 'Strings' && (
+                      <div className="space-y-4">
+                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-3 relative overflow-hidden">
+                          {/* Simulated Fretboard Lines */}
+                          <div className="absolute inset-y-0 left-20 right-20 flex justify-between pointer-events-none opacity-25">
+                            {[...Array(6)].map((_, i) => (
+                              <div key={i} className="h-full w-0.5 bg-yellow-600" />
+                            ))}
+                          </div>
+
+                          {STRING_CONFIG.map((str, idx) => {
+                            const isStringActive = activeStringIndex === idx;
+                            return (
+                              <div key={idx} className="flex items-center gap-4 relative z-10">
+                                <span className="text-[10px] font-extrabold text-slate-500 w-16 uppercase">{str.name}</span>
+                                
+                                <div className="flex-1 relative h-6 flex items-center">
+                                  {/* String wire asset with physical vibration animation */}
+                                  <div 
+                                    className={`absolute left-0 right-0 h-0.5 bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-600 rounded-full transition-all ${
+                                      isStringActive ? 'animate-bounce border-t border-amber-300 scale-y-150' : 'opacity-80'
+                                    }`}
+                                  />
+                                </div>
+
+                                <div className="flex gap-1.5">
+                                  {[1.0, 1.25, 1.5, 1.75].map((fretMult, fIdx) => {
+                                    const fretLabel = fIdx === 0 ? 'Open' : `Fret ${fIdx}`;
+                                    return (
+                                      <button
+                                        key={fIdx}
+                                        onClick={() => {
+                                          setActiveStringIndex(idx);
+                                          triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, str.mult * fretMult, `${str.note}-${fIdx}`);
+                                          setTimeout(() => setActiveStringIndex(null), 300);
+                                        }}
+                                        className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 rounded-md text-[10px] font-semibold text-amber-500 hover:border-amber-500/40 transition-all active:scale-95"
+                                      >
+                                        {fretLabel}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[10px] text-slate-500 text-center italic">Drag or click fret nodes to simulate physical plucking & bowing tension intervals.</p>
+                      </div>
+                    )}
+
+                    {/* DYNAMIC VIEW FOR BRASS & WOODWINDS */}
+                    {(selectedInst.category === 'Brass' || selectedInst.category === 'Woodwinds') && (
+                      <div className="space-y-4">
+                        <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                          <div className="flex justify-center gap-2 mb-3">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase">Octave Scale:</span>
+                          </div>
+                          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                            {['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].map((noteLabel, i) => {
+                              const mult = i === 7 ? 2.0 : 1.0 + (i * 0.14); // Diatonic-ish progression
+                              const isActive = activeNote === noteLabel;
+                              return (
+                                <button
+                                  key={noteLabel}
+                                  onClick={() => triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, mult, noteLabel)}
+                                  className={`p-3 rounded-xl border transition-all flex flex-col items-center gap-1 ${
+                                    isActive 
+                                      ? 'bg-amber-500/20 border-amber-500 text-amber-400 scale-95 shadow-md shadow-amber-500/10' 
+                                      : 'bg-slate-900 border-slate-800/80 hover:border-slate-700 text-slate-300'
+                                  }`}
+                                >
+                                  {/* Custom simulated tone hole icon */}
+                                  <div className={`w-3.5 h-3.5 rounded-full border-2 transition-all ${
+                                    isActive ? 'bg-amber-400 border-amber-400' : 'bg-slate-950 border-slate-700'
+                                  }`} />
+                                  <span className="text-xs font-bold">{noteLabel}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-slate-500 text-center italic">Interactive open wind holes. Tap pads to regulate column resonance and pitch harmonics.</p>
+                      </div>
+                    )}
+
+                    {/* DYNAMIC VIEW FOR PERCUSSION FAMILY */}
+                    {selectedInst.category === 'Percussion' && (
+                      <div className="space-y-4">
+                        {/* Special case: Xylophone plays standard pitched notes */}
+                        {selectedInst.id === 'xylophone' ? (
+                          <div className="bg-slate-950 p-4 rounded-xl border border-slate-800">
+                            <div className="flex justify-center gap-2.5 overflow-x-auto py-2">
+                              {['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].map((noteLabel, i) => {
+                                const mult = 1.0 + (i * 0.125); // customized steps
+                                const isActive = activeNote === noteLabel;
+                                // Simulating varying bar heights
+                                const barHeightClass = i === 0 ? 'h-24' : i === 1 ? 'h-22' : i === 2 ? 'h-20' : i === 3 ? 'h-18' : i === 4 ? 'h-16' : i === 5 ? 'h-14' : i === 6 ? 'h-12' : 'h-10';
+                                return (
+                                  <button
+                                    key={noteLabel}
+                                    onClick={() => triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, mult, noteLabel)}
+                                    className={`w-10 sm:w-12 rounded-b-md border transition-all flex flex-col justify-end pb-2 items-center ${barHeightClass} ${
+                                      isActive
+                                        ? 'bg-rose-500 border-rose-400 text-white translate-y-1'
+                                        : 'bg-amber-900 border-amber-950 text-amber-200 hover:bg-amber-850'
+                                    }`}
+                                  >
+                                    <div className="w-1.5 h-1.5 rounded-full bg-slate-950/60 mb-2" />
+                                    <span className="text-[10px] font-extrabold">{noteLabel}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <p className="text-[10px] text-slate-500 text-center italic mt-2">Scale bars arranged symmetrically. Tap to strike with synthetic hard-mallets.</p>
+                          </div>
+                        ) : (
+                          // Snare / Timpani Pad Trigger styles
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            {PERCUSSION_PADS.map((pad, idx) => {
+                              const isActive = activePercPad === idx;
+                              return (
+                                <button
+                                  key={idx}
+                                  onClick={() => {
+                                    setActivePercPad(idx);
+                                    triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, pad.mult, pad.name);
+                                    setTimeout(() => setActivePercPad(null), 300);
+                                  }}
+                                  className={`p-4 rounded-xl border text-center transition-all flex flex-col items-center gap-1.5 ${
+                                    isActive
+                                      ? 'bg-rose-500/20 border-rose-500 text-rose-400 scale-95 shadow-md shadow-rose-500/10'
+                                      : 'bg-slate-900 border-slate-800/80 hover:bg-slate-900 hover:border-slate-700 text-slate-300'
+                                  }`}
+                                >
+                                  {/* Simulated drum stick strike icon */}
+                                  <div className="w-6 h-6 rounded-full border border-slate-700 bg-slate-950 flex items-center justify-center">
+                                    <span className="text-xs text-rose-500">🥁</span>
+                                  </div>
+                                  <span className="text-xs font-bold block">{pad.name}</span>
+                                  <span className="text-[9px] text-slate-500 uppercase tracking-widest">{pad.pitchLabel}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Technical Metadata Specs */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 mt-4">
+                    <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Key Materials</span>
+                      <p className="text-xs font-semibold text-slate-200">{selectedInst.specs.material}</p>
+                    </div>
+                    <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Acoustic Range</span>
+                      <p className="text-xs font-semibold text-slate-200">{selectedInst.specs.pitchRange}</p>
+                    </div>
+                    <div className="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Typical Size</span>
+                      <p className="text-xs font-semibold text-slate-200">{selectedInst.specs.avgLength}</p>
+                    </div>
+                  </div>
+
+                  {/* historical origin facts */}
+                  <div className="mt-6 p-4 rounded-2xl bg-slate-950/20 border border-slate-800/40">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="bg-amber-500/10 text-amber-500 p-1 rounded-md text-xs">🏛️</span>
+                      <h4 className="text-xs font-bold uppercase tracking-widest text-slate-300">Historical Blueprint</h4>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <span className="text-slate-500 block mb-0.5">Place of Origin</span>
+                        <p className="font-semibold text-slate-200">{selectedInst.origin}</p>
+                      </div>
+                      <div>
+                        <span className="text-slate-500 block mb-0.5">Era Classification</span>
+                        <p className="font-semibold text-slate-200">{selectedInst.era}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Fun Historical facts list */}
+                  <div className="mt-6 space-y-3">
+                    <h4 className="text-xs font-bold uppercase tracking-widest text-amber-500 flex items-center gap-2">
+                      <span>💡</span> Awesome Facts
+                    </h4>
+                    <ul className="space-y-2 text-xs text-slate-300 leading-relaxed list-none pl-0">
+                      {selectedInst.facts.map((fact, index) => (
+                        <li key={index} className="flex gap-2.5 items-start bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
+                          <span className="text-amber-500 mt-0.5 font-bold">#{index + 1}</span>
+                          <span>{fact}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: HEARING PRACTICE (EAR TRAINING ARENA) */}
+        {activeTab === 'practice' && (
+          <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
+            
+            {/* Gamification Dashboard / Stats */}
+            <div className="grid grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-center">
+              <div>
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Score</span>
+                <p className="text-2xl font-black text-amber-500 mt-1">{score} <span className="text-xs text-slate-500 font-medium">/ {totalAttempts}</span></p>
+              </div>
+              <div className="border-x border-slate-800">
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Accuracy</span>
+                <p className="text-2xl font-black text-indigo-400 mt-1">
+                  {totalAttempts > 0 ? Math.round((score / totalAttempts) * 100) : 0}%
+                </p>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Current Streak</span>
+                <p className="text-2xl font-black text-emerald-400 mt-1 flex items-center justify-center gap-1">
+                  🔥 {currentStreak}
+                </p>
+              </div>
+            </div>
+
+            {/* Main Interactive Stage */}
+            <div className="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-8 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+
+              {/* Title instructions */}
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl font-bold tracking-tight text-white">Ear Training Arena</h2>
+                <p className="text-sm text-slate-400 max-w-md mx-auto">
+                  Listen carefully to the synthesized pitch below and identify which musical instrument produced it.
+                </p>
+              </div>
+
+              {/* Play / Speaker Button Block */}
+              <div className="flex flex-col items-center justify-center space-y-4 py-6">
+                <button
+                  onClick={handleReplayTarget}
+                  disabled={!targetInstrument}
+                  className={`w-32 h-32 rounded-full border flex flex-col items-center justify-center gap-2 transition-all group relative active:scale-95 shadow-xl ${
+                    isPlayingAudio
+                      ? 'bg-amber-500/10 border-amber-500/50 shadow-amber-500/5 scale-105'
+                      : 'bg-slate-950/80 hover:bg-slate-950 border-slate-800 hover:border-slate-700 hover:shadow-2xl'
+                  }`}
+                >
+                  {/* Glowing halo when playing */}
+                  {isPlayingAudio && (
+                    <span className="absolute inset-0 rounded-full bg-amber-500/20 animate-ping" />
+                  )}
+
+                  {/* Interactive icon */}
+                  <svg className={`w-12 h-12 transition-transform ${isPlayingAudio ? 'text-amber-500 scale-110' : 'text-slate-400 group-hover:text-amber-400 group-hover:scale-110'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    {isPlayingAudio ? "Playing..." : "Replay Audio"}
+                  </span>
+                </button>
+
+                {/* Animated wave simulation while playing */}
+                <div className={`flex gap-1 items-end h-8 transition-opacity duration-300 ${isPlayingAudio ? 'opacity-100' : 'opacity-0'}`}>
+                  {[...Array(9)].map((_, i) => (
+                    <span
+                      key={i}
+                      className="w-1 bg-amber-500/80 rounded-full animate-bounce"
+                      style={{
+                        height: `${Math.floor(Math.random() * 20) + 8}px`,
+                        animationDuration: `${0.4 + (i * 0.08)}s`
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Multiple Choice Answers Grid */}
+              <div className="space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-slate-400 text-center">Make Your Guess</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {quizOptions.map((option) => {
+                    const isUserSelection = userSelection === option.id;
+                    const isTarget = targetInstrument?.id === option.id;
+                    const isAnswered = quizState === 'answered';
+
+                    let buttonStyles = 'bg-slate-950/80 hover:bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300';
+                    if (isAnswered) {
+                      if (isTarget) {
+                        buttonStyles = 'bg-emerald-500/10 border-emerald-500 text-emerald-400 font-semibold';
+                      } else if (isUserSelection && !isTarget) {
+                        buttonStyles = 'bg-rose-500/10 border-rose-500/50 text-rose-400';
+                      } else {
+                        buttonStyles = 'bg-slate-950/40 border-slate-800/40 text-slate-600 opacity-60 cursor-not-allowed';
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={option.id}
+                        disabled={isAnswered}
+                        onClick={() => handleAnswerSelect(option.id)}
+                        className={`p-4 rounded-2xl border transition-all duration-300 text-center flex flex-col items-center justify-center gap-2 group relative overflow-hidden ${buttonStyles}`}
+                      >
+                        {/* Hidden outline graphics until answered correctly */}
+                        {isAnswered && isTarget && (
+                          <div className="absolute inset-0 bg-emerald-500/5 pointer-events-none" />
+                        )}
+
+                        <span className="text-sm font-semibold tracking-wide block">{option.name}</span>
+                        <span className="text-[10px] text-slate-500 uppercase tracking-widest block">{option.category}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Hint System Section */}
+              {quizState === 'playing' && (
+                <div className="text-center pt-2">
+                  {!showHint ? (
+                    <button
+                      onClick={() => setShowHint(true)}
+                      className="text-xs text-slate-500 hover:text-amber-500 transition-colors flex items-center gap-1.5 mx-auto"
+                    >
+                      💡 Stuck? Reveal a structural hint
+                    </button>
+                  ) : (
+                    <div className="bg-slate-950/40 p-3 rounded-xl border border-slate-800/60 max-w-md mx-auto text-xs text-slate-300 leading-relaxed text-left animate-slideDown">
+                      <strong className="text-amber-500">Structural Hint:</strong> {targetInstrument?.description}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Dynamic Feedback Display / Next Question button */}
+              {quizState === 'answered' && (
+                <div className="space-y-6 pt-4 border-t border-slate-800/80 text-center animate-slideUp">
+                  <div className="space-y-2">
+                    <p className={`text-lg font-black ${userSelection === targetInstrument?.id ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {quizFeedback}
+                    </p>
+                    
+                    {/* Educational Snippet on correctness */}
+                    <div className="bg-slate-950/60 p-4 rounded-2xl border border-slate-800 max-w-xl mx-auto text-xs text-slate-400 space-y-1.5 text-left">
+                      <p className="font-bold text-slate-300">About the {targetInstrument?.name}:</p>
+                      <p className="italic">"Did you know? {targetInstrument?.facts[0]}"</p>
+                      <p className="text-[11px] text-slate-500 mt-2">Family: {targetInstrument?.family} | Era: {targetInstrument?.era}</p>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={startNewQuizQuestion}
+                    className="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/10 active:translate-y-0.5 transition-all"
+                  >
+                    Next Question ➔
+                  </button>
+                </div>
+              )}
+
+            </div>
+
+            {/* Quick Tips on Ear Training */}
+            <div className="bg-slate-900/40 p-4 rounded-2xl border border-slate-800/60 text-xs text-slate-400 space-y-2">
+              <h4 className="font-bold text-slate-300 flex items-center gap-1">
+                <span>🎯</span> Pitch Recognition Practice Strategy:
+              </h4>
+              <p>
+                Each category of instrument has unique acoustic blueprints. **Strings** have slow attack curves and complex overtones. **Brass** has high-frequency resonance spikes and sudden, sharp attacks. **Keyboards (Pianos)** have immediate attack curves that slowly decay over time, while **Percussion** features rapid decay speeds and indeterminate pitches.
+              </p>
+            </div>
+
+          </div>
+        )}
+
+        {/* TAB 3: FLASHCARD GYM */}
+        {activeTab === 'flashcards' && (
+          <div className="max-w-4xl mx-auto space-y-6 animate-fadeIn">
+            
+            {/* Flashcard Stats Dashboard */}
+            <div className="grid grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-center">
+              <div>
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Completed Cards</span>
+                <p className="text-2xl font-black text-amber-500 mt-1">
+                  {flashScore} <span className="text-xs text-slate-500 font-medium">/ {flashTotalAttempts}</span>
+                </p>
+              </div>
+              <div className="border-x border-slate-800">
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Accuracy Rate</span>
+                <p className="text-2xl font-black text-indigo-400 mt-1">
+                  {flashTotalAttempts > 0 ? Math.round((flashScore / flashTotalAttempts) * 100) : 0}%
+                </p>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Learning Streak</span>
+                <p className="text-2xl font-black text-emerald-400 mt-1 flex items-center justify-center gap-1">
+                  ⚡ {flashStreak}
+                </p>
+              </div>
+            </div>
+
+            {/* Interactive Flashcard Module */}
+            {targetFlashInst && (
+              <div className="space-y-6">
+                
+                {/* 3D-styled Flashcard Body */}
+                <div className={`relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900 p-6 sm:p-8 min-h-[250px] flex flex-col justify-between shadow-2xl transition-all duration-500 ${
+                  flashQuizState === 'answered' ? 'ring-2 ring-amber-500/30' : ''
+                }`}>
+                  
+                  {/* Category Stamp */}
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+                      clue type: {clueType === 'fact' ? 'Historical Trivia' : clueType === 'specs' ? 'Blueprint Specs' : 'Definition'}
+                    </span>
+                    <span className="text-[11px] font-bold text-amber-500/80">
+                      Card #{flashTotalAttempts + 1}
+                    </span>
+                  </div>
+
+                  {/* Flashcard Front-Side content (The Clue) */}
+                  <div className="my-auto py-4 space-y-4">
+                    <p className="text-base sm:text-lg text-slate-100 font-medium leading-relaxed italic text-center whitespace-pre-line">
+                      "{getClueText()}"
+                    </p>
+                  </div>
+
+                  {/* Flashcard Back-Side content (Reveal after answering) */}
+                  {flashQuizState === 'answered' && (
+                    <div className="mt-4 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-12 gap-6 items-center animate-slideDown">
+                      <div className="md:col-span-3 flex justify-center">
+                        <div className="w-24 h-24 bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center justify-center relative shadow-lg">
+                          {targetFlashInst.renderGraphic()}
+                        </div>
+                      </div>
+                      <div className="md:col-span-9 space-y-1.5 text-center md:text-left">
+                        <h4 className="text-amber-400 text-xs font-bold uppercase tracking-widest">Mystery Answer Discovered</h4>
+                        <h3 className="text-2xl font-black text-white">{targetFlashInst.name}</h3>
+                        <p className="text-xs text-slate-400">
+                          {targetFlashInst.name} is a **{targetFlashInst.category}** ({targetFlashInst.family}) instrument originating from **{targetFlashInst.origin}** tuned at **{targetFlashInst.baseFreq}Hz**.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Multiple Choice Answers or Next button */}
+                {flashQuizState === 'playing' ? (
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 text-center">Which instrument is described above?</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {flashOptions.map((option) => (
+                        <button
+                          key={option.id}
+                          onClick={() => handleFlashAnswerSelect(option.id)}
+                          className="p-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 rounded-2xl text-sm font-semibold tracking-wide transition-all active:scale-98 text-left pl-6 flex justify-between items-center group"
+                        >
+                          <span>{option.name}</span>
+                          <span className="text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">Select ➔</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center pt-2 animate-fadeIn">
+                    <p className={`text-base font-bold mb-4 ${userFlashSelection === targetFlashInst.id ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {flashFeedback}
+                    </p>
+                    <button
+                      onClick={startNewFlashcard}
+                      className="px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg active:translate-y-0.5 transition-all"
+                    >
+                      Next Flashcard ➔
+                    </button>
+                  </div>
+                )}
+
+              </div>
+            )}
+
+            {/* Flashcard strategy hints */}
+            <div className="bg-slate-900/40 p-4 rounded-2xl border border-slate-800/60 text-xs text-slate-400 space-y-2">
+              <h4 className="font-bold text-slate-300 flex items-center gap-1">
+                <span>🎯</span> Study Tips for the Knowledge Gym:
+              </h4>
+              <p>
+                To score 100% on flashcards, pay attention to **Eras** and **Materials**. For example, the *Harpsichord* is associated with the Baroque era and Raven quills, while the *Clarinet* uses African Grenadilla wood. Structural details help you quickly distinguish between closely related instruments!
+              </p>
+            </div>
+
+          </div>
+        )}
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="border-t border-slate-900 bg-slate-950 mt-16 text-slate-500 py-8">
+        <div className="max-w-7xl mx-auto px-4 text-center space-y-2 text-xs">
+          <p>Symphonia — High-Fidelity Audio Explorer utilizing standard browser-native Web Audio Synthesis API.</p>
+          <p>© 2026 Symphonia Interactive. Crafting acoustic environments online.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
