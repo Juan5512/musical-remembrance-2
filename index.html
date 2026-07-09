@@ -13,22 +13,30 @@
       theme: {
         extend: {
           animation: {
-            'fadeIn': 'fadeIn 0.4s ease-out forwards',
-            'slideUp': 'slideUp 0.3s ease-out forwards',
-            'slideDown': 'slideDown 0.3s ease-out forwards',
+            'fadeIn': 'fadeIn 0.35s ease-out forwards',
+            'slideUp': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'slideDown': 'slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'stringVibe': 'stringVibe 0.3s ease-in-out alternate',
           },
           keyframes: {
             fadeIn: {
-              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '0%': { opacity: '0', transform: 'translateY(6px)' },
               '100%': { opacity: '1', transform: 'translateY(0)' },
             },
             slideUp: {
-              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '0%': { opacity: '0', transform: 'translateY(16px)' },
               '100%': { opacity: '1', transform: 'translateY(0)' },
             },
             slideDown: {
-              '0%': { opacity: '0', transform: 'translateY(-10px)' },
+              '0%': { opacity: '0', transform: 'translateY(-12px)' },
               '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            stringVibe: {
+              '0%': { transform: 'translateY(0) scaleY(1)' },
+              '25%': { transform: 'translateY(-2px) scaleY(1.3)' },
+              '50%': { transform: 'translateY(2px) scaleY(0.75)' },
+              '75%': { transform: 'translateY(-1px) scaleY(1.15)' },
+              '100%': { transform: 'translateY(0) scaleY(1)' }
             }
           }
         }
@@ -41,176 +49,167 @@
       width: 6px;
     }
     .custom-scroll::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.4);
       border-radius: 999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.25);
       border-radius: 999px;
     }
     .custom-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.45);
     }
     
-    /* String vibration animation */
-    @keyframes vibrate {
-      0% { transform: translateY(0) scaleY(1); }
-      20% { transform: translateY(-2px) scaleY(1.3); }
-      40% { transform: translateY(2px) scaleY(0.7); }
-      60% { transform: translateY(-1px) scaleY(1.15); }
-      80% { transform: translateY(1px) scaleY(0.9); }
-      100% { transform: translateY(0) scaleY(1); }
-    }
-    .string-vibrate {
-      animation: vibrate 0.35s ease-in-out;
+    /* Dedicated String Plucking vibration class */
+    .string-active-vibration {
+      animation: stringVibe 0.35s ease-in-out infinite alternate;
     }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-zinc-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-black">
 
-  <!-- HEADER -->
-  <header class="border-b border-slate-800/80 backdrop-blur-md sticky top-0 z-50 bg-slate-950/80">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+  <!-- HEADER & NAVIGATION -->
+  <header class="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
       <div class="flex items-center gap-3">
-        <div class="p-2.5 bg-amber-500/10 rounded-xl border border-amber-500/30">
+        <div class="p-2 bg-amber-500/10 rounded-xl border border-amber-500/20">
           <i data-lucide="music" class="w-8 h-8 text-amber-500"></i>
         </div>
         <div>
-          <h1 class="text-2xl font-bold tracking-tight bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+          <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
             Symphonia
           </h1>
-          <p class="text-xs text-slate-400">Interactive Instruments & Ear Training Gym</p>
+          <p class="text-[10px] text-slate-400 uppercase tracking-widest font-semibold">Instrument & Ear Academy</p>
         </div>
       </div>
 
       <!-- MAIN TABS -->
-      <div class="flex bg-slate-900 p-1.5 rounded-xl border border-slate-800">
-        <button id="tab-library-btn" onclick="switchTab('library')" class="px-5 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10">
-          Instrument Library
+      <div class="flex bg-slate-900/90 p-1 rounded-xl border border-slate-800/80 shadow-md">
+        <button id="tab-library-btn" onclick="switchTab('library')" class="px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10">
+          LIBRARY
         </button>
-        <button id="tab-practice-btn" onclick="switchTab('practice')" class="px-5 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all text-slate-400 hover:text-slate-100 flex items-center gap-2">
-          <span>👂 Hearing Practice</span>
+        <button id="tab-practice-btn" onclick="switchTab('practice')" class="px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+          👂 EAR GYM
         </button>
-        <button id="tab-flashcards-btn" onclick="switchTab('flashcards')" class="px-5 py-2 rounded-lg text-sm font-semibold tracking-wide transition-all text-slate-400 hover:text-slate-100 flex items-center gap-2">
-          <span>🎴 Flashcard Gym</span>
+        <button id="tab-flashcards-btn" onclick="switchTab('flashcards')" class="px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 text-slate-400 hover:text-slate-200 flex items-center gap-1.5">
+          🎴 FLASHCARDS
         </button>
       </div>
     </div>
   </header>
 
-  <!-- DYNAMIC AUDIO VISUALIZER FLOATER -->
-  <div id="visualizer-floater" class="fixed right-6 bottom-6 z-50 bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3 shadow-2xl transition-all duration-300 transform translate-y-8 opacity-0 pointer-events-none">
-    <div class="flex items-center gap-1.5 h-8 w-12 justify-center">
+  <!-- FLOATING SYNTHESIZER FEEDBACK HUD -->
+  <div id="visualizer-floater" class="fixed right-6 bottom-6 z-50 bg-slate-900/90 border border-slate-850 p-4 rounded-2xl flex items-center gap-3 shadow-2xl transition-all duration-300 transform translate-y-8 opacity-0 pointer-events-none">
+    <div class="flex items-center gap-1.5 h-6 w-12 justify-center">
       <div class="w-1 bg-amber-500 rounded-full h-full animate-bounce" style="animation-delay: 0.1s;"></div>
       <div class="w-1 bg-amber-500 rounded-full h-2/3 animate-bounce" style="animation-delay: 0.3s;"></div>
       <div class="w-1 bg-amber-500 rounded-full h-5/6 animate-bounce" style="animation-delay: 0.2s;"></div>
       <div class="w-1 bg-amber-500 rounded-full h-1/3 animate-bounce" style="animation-delay: 0.4s;"></div>
     </div>
-    <p class="text-xs font-semibold text-slate-300">Synthesizing audio...</p>
+    <p class="text-[11px] font-bold tracking-wider text-slate-300">AUDIO ACTIVE</p>
   </div>
 
-  <main class="max-w-7xl mx-auto px-4 py-8">
+  <main class="max-w-7xl mx-auto px-4 py-6 md:py-8">
 
     <!-- ==========================================
         TAB 1: LIBRARY CONTENT
         ========================================== -->
-    <div id="tab-library" class="space-y-8 animate-fadeIn block">
-      <!-- Category Filters -->
-      <div id="category-filters" class="flex flex-wrap items-center gap-2 pb-2 overflow-x-auto">
-        <!-- Rendered dynamically in JS -->
+    <div id="tab-library" class="space-y-6 animate-fadeIn block">
+      <!-- Category Filter Pills -->
+      <div id="category-filters" class="flex flex-wrap items-center gap-2 pb-1 overflow-x-auto">
+        <!-- Rendered dynamically -->
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: Instruments List -->
-        <div class="lg:col-span-5 space-y-4">
-          <h2 class="text-lg font-semibold tracking-wide text-slate-400">Select Instrument</h2>
-          <div id="instruments-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4 max-h-[720px] overflow-y-auto pr-2 custom-scroll">
-            <!-- Rendered dynamically in JS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Selector Column -->
+        <div class="lg:col-span-4 space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Select Instrument</h2>
+          <div id="instruments-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5 max-h-[640px] overflow-y-auto pr-1.5 custom-scroll">
+            <!-- Rendered dynamically -->
           </div>
         </div>
 
-        <!-- Right: Showcase Area -->
-        <div class="lg:col-span-7 space-y-6" id="showcase-area">
-          <!-- Rendered dynamically in JS -->
+        <!-- Cohesive Detail & Performance Deck -->
+        <div class="lg:col-span-8 space-y-6" id="showcase-area">
+          <!-- Rendered dynamically -->
         </div>
       </div>
     </div>
 
     <!-- ==========================================
-        TAB 2: PRACTICE CONTENT (EAR GYM)
+        TAB 2: HEARING PRACTICE (EAR TRAINING ARENA)
         ========================================== -->
-    <div id="tab-practice" class="max-w-4xl mx-auto space-y-6 animate-fadeIn hidden">
-      <!-- Dashboard Stats -->
-      <div class="grid grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-center">
+    <div id="tab-practice" class="max-w-3xl mx-auto space-y-6 animate-fadeIn hidden">
+      <!-- Minimalist Stats bar -->
+      <div class="grid grid-cols-3 gap-3 bg-slate-900/40 p-3.5 rounded-2xl border border-slate-800/80 text-center">
         <div>
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Score</span>
-          <p id="practice-score" class="text-2xl font-black text-amber-500 mt-1">0 <span class="text-xs text-slate-500 font-medium">/ 0</span></p>
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">SCORE</span>
+          <p id="practice-score" class="text-xl font-black text-amber-500 mt-0.5">0 <span class="text-xs text-slate-500 font-medium">/ 0</span></p>
         </div>
-        <div class="border-x border-slate-800">
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Accuracy</span>
-          <p id="practice-accuracy" class="text-2xl font-black text-indigo-400 mt-1">0%</p>
+        <div class="border-x border-slate-800/80">
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">ACCURACY</span>
+          <p id="practice-accuracy" class="text-xl font-black text-indigo-400 mt-0.5">0%</p>
         </div>
         <div>
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Current Streak</span>
-          <p id="practice-streak" class="text-2xl font-black text-emerald-400 mt-1">🔥 0</p>
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">STREAK</span>
+          <p id="practice-streak" class="text-xl font-black text-emerald-400 mt-0.5">🔥 0</p>
         </div>
       </div>
 
-      <!-- Main Game Arena -->
-      <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-8 relative overflow-hidden">
+      <!-- Cohesive Interactive Stage Card -->
+      <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="text-center space-y-2">
-          <h2 class="text-2xl font-bold tracking-tight text-white">Ear Training Arena</h2>
-          <p class="text-sm text-slate-400 max-w-md mx-auto">
-            Listen carefully to the synthesized pitch below and identify which musical instrument produced it.
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-black tracking-tight text-white">Ear Training Gym</h2>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+            Trigger the synthesized note below, check its harmonic frequency, and locate its match.
           </p>
         </div>
 
-        <!-- Speaker button -->
-        <div class="flex flex-col items-center justify-center space-y-4 py-6">
-          <button id="practice-play-btn" onclick="replayTargetAudio()" class="w-32 h-32 rounded-full border border-slate-800 bg-slate-950/80 hover:bg-slate-950 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 shadow-xl group relative">
-            <i data-lucide="volume-2" class="w-12 h-12 text-slate-400 group-hover:text-amber-400 transition-transform"></i>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Play Audio</span>
+        <!-- Speaker core action -->
+        <div class="flex flex-col items-center justify-center space-y-3 py-4 bg-slate-950/40 rounded-2xl border border-slate-850 p-4 max-w-sm mx-auto">
+          <button id="practice-play-btn" onclick="replayTargetAudio()" class="w-20 h-24 rounded-2xl border border-slate-800 bg-slate-950/80 hover:bg-slate-950 hover:border-amber-500/30 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 active:scale-95 shadow-xl group relative">
+            <i data-lucide="volume-2" class="w-8 h-8 text-slate-400 group-hover:text-amber-400 transition-transform"></i>
+            <span class="text-[8px] font-extrabold uppercase tracking-wider text-slate-500">PLAY NOTE</span>
           </button>
 
-          <!-- Wave bouncing elements -->
-          <div id="practice-wave-anim" class="flex gap-1 items-end h-8 opacity-0 transition-opacity duration-300">
-            <span class="w-1 bg-amber-500/80 rounded-full h-4 animate-bounce"></span>
-            <span class="w-1 bg-amber-500/80 rounded-full h-8 animate-bounce" style="animation-delay: 0.1s"></span>
-            <span class="w-1 bg-amber-500/80 rounded-full h-6 animate-bounce" style="animation-delay: 0.2s"></span>
-            <span class="w-1 bg-amber-500/80 rounded-full h-5 animate-bounce" style="animation-delay: 0.15s"></span>
-            <span class="w-1 bg-amber-500/80 rounded-full h-7 animate-bounce" style="animation-delay: 0.3s"></span>
+          <!-- Sound Wave Indicator -->
+          <div id="practice-wave-anim" class="flex gap-0.5 items-end h-4 opacity-0 transition-opacity duration-300">
+            <span class="w-0.5 bg-amber-500 h-2 animate-bounce"></span>
+            <span class="w-0.5 bg-amber-500 h-4 animate-bounce" style="animation-delay: 0.1s"></span>
+            <span class="w-0.5 bg-amber-500 h-3 animate-bounce" style="animation-delay: 0.2s"></span>
+            <span class="w-0.5 bg-amber-500 h-2 animate-bounce" style="animation-delay: 0.15s"></span>
           </div>
         </div>
 
-        <!-- Options Container -->
-        <div class="space-y-4">
-          <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 text-center">Make Your Guess</h3>
-          <div id="practice-options" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <!-- Options aligned directly underneath audio action -->
+        <div class="space-y-3">
+          <h3 class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 text-center">Which Instrument Made This Sound?</h3>
+          <div id="practice-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <!-- Rendered dynamically -->
           </div>
         </div>
 
-        <!-- Hint block -->
-        <div id="practice-hint-wrapper" class="text-center pt-2">
-          <button id="practice-hint-btn" onclick="revealPracticeHint()" class="text-xs text-slate-500 hover:text-amber-500 transition-colors flex items-center gap-1.5 mx-auto">
-            💡 Stuck? Reveal a structural hint
+        <!-- Hint block aligned closely below options -->
+        <div id="practice-hint-wrapper" class="text-center pt-1">
+          <button id="practice-hint-btn" onclick="revealPracticeHint()" class="text-xs text-slate-500 hover:text-amber-500 transition-colors flex items-center gap-1 mx-auto">
+            💡 Request structural clue
           </button>
-          <div id="practice-hint-text" class="hidden bg-slate-950/40 p-3 rounded-xl border border-slate-800/60 max-w-md mx-auto text-xs text-slate-300 text-left animate-slideDown"></div>
+          <div id="practice-hint-text" class="hidden bg-slate-950/50 p-3 rounded-xl border border-slate-800/80 max-w-md mx-auto text-xs text-slate-300 text-left animate-slideDown"></div>
         </div>
 
         <!-- Question End Panel -->
-        <div id="practice-feedback-panel" class="hidden space-y-6 pt-4 border-t border-slate-800/80 text-center animate-slideUp">
+        <div id="practice-feedback-panel" class="hidden space-y-4 pt-4 border-t border-slate-800/80 text-center animate-slideUp">
           <div class="space-y-2">
             <p id="practice-feedback-msg" class="text-lg font-black"></p>
-            <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800 max-w-xl mx-auto text-xs text-slate-400 space-y-1.5 text-left">
-              <p class="font-bold text-slate-300" id="practice-fact-title"></p>
-              <p class="italic" id="practice-fact-text"></p>
+            <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-850 max-w-xl mx-auto text-xs text-slate-400 space-y-1 text-left">
+              <p class="font-bold text-slate-350" id="practice-fact-title"></p>
+              <p class="italic text-slate-400" id="practice-fact-text"></p>
             </div>
           </div>
-          <button onclick="nextPracticeQuestion()" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg active:translate-y-0.5 transition-all">
-            Next Question ➔
+          <button onclick="nextPracticeQuestion()" class="px-6 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-md active:translate-y-0.5 transition-all">
+            NEXT STAGE ➔
           </button>
         </div>
       </div>
@@ -221,86 +220,84 @@
         ========================================== -->
     <div id="tab-flashcards" class="max-w-4xl mx-auto space-y-6 animate-fadeIn hidden">
       <!-- Flashcards Stats -->
-      <div class="grid grid-cols-3 gap-4 bg-slate-900/60 p-4 rounded-2xl border border-slate-800 text-center">
+      <div class="grid grid-cols-3 gap-3 bg-slate-900/40 p-3.5 rounded-2xl border border-slate-800/80 text-center">
         <div>
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Completed</span>
-          <p id="flash-score" class="text-2xl font-black text-amber-500 mt-1">0 <span class="text-xs text-slate-500 font-medium">/ 0</span></p>
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">COMPLETED</span>
+          <p id="flash-score" class="text-xl font-black text-amber-500 mt-0.5">0 <span class="text-xs text-slate-500 font-medium">/ 0</span></p>
         </div>
-        <div class="border-x border-slate-800">
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Accuracy</span>
-          <p id="flash-accuracy" class="text-2xl font-black text-indigo-400 mt-1">0%</p>
+        <div class="border-x border-slate-800/80">
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">ACCURACY</span>
+          <p id="flash-accuracy" class="text-xl font-black text-indigo-400 mt-0.5">0%</p>
         </div>
         <div>
-          <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block">Active Streak</span>
-          <p id="flash-streak" class="text-2xl font-black text-emerald-400 mt-1">⚡ 0</p>
+          <span class="text-[9px] text-slate-500 uppercase font-extrabold tracking-widest block">KNOWLEDGE STREAK</span>
+          <p id="flash-streak" class="text-xl font-black text-emerald-400 mt-0.5">⚡ 0</p>
         </div>
       </div>
 
-      <!-- Main Game Arena -->
-      <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 sm:p-8 space-y-8 relative overflow-hidden">
+      <!-- Main Game Arena with proximity split layout -->
+      <div class="bg-slate-900 border border-slate-800/80 rounded-3xl p-6 md:p-8 space-y-6 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-64 h-64 bg-rose-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="text-center space-y-2">
-          <h2 class="text-2xl font-bold tracking-tight text-white">Flashcard Knowledge Gym</h2>
-          <p class="text-sm text-slate-400 max-w-md mx-auto">
-            Guess the correct instrument being detailed inside the mystery study profile below.
+        <div class="text-center space-y-1">
+          <h2 class="text-xl font-black tracking-tight text-white">Flashcard Knowledge Gym</h2>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto">
+            Review the structural specs or historical trivia, then identify the correct instrument match.
           </p>
         </div>
 
-        <!-- 3D Card Showcase Box -->
-        <div id="flash-card-display" class="relative overflow-hidden rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900 p-6 sm:p-8 min-h-[220px] flex flex-col justify-between shadow-2xl transition-all duration-300">
-          <div class="flex justify-between items-center mb-4">
-            <span id="flash-clue-badge" class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 bg-slate-900 px-3 py-1 rounded-full border border-slate-800"></span>
-            <span class="text-[11px] font-bold text-rose-500/80">Knowledge Check</span>
-          </div>
-
-          <div class="my-auto py-4">
-            <p id="flash-clue-text" class="text-base sm:text-lg text-slate-100 font-medium leading-relaxed italic text-center whitespace-pre-line"></p>
-          </div>
-
-          <!-- Revealed container -->
-          <div id="flash-reveal-block" class="hidden mt-4 pt-6 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-12 gap-6 items-center animate-slideDown">
-            <div class="md:col-span-3 flex justify-center">
-              <div id="flash-reveal-svg" class="w-24 h-24 bg-slate-950 p-2 rounded-xl border border-slate-800 flex items-center justify-center relative shadow-lg"></div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+          
+          <!-- LEFT COL: The clue card -->
+          <div id="flash-card-display" class="md:col-span-7 relative overflow-hidden rounded-2xl border border-slate-800/85 bg-gradient-to-b from-slate-950 to-slate-900/60 p-6 flex flex-col justify-between shadow-xl min-h-[260px]">
+            <div class="flex justify-between items-center mb-3">
+              <span id="flash-clue-badge" class="text-[9px] font-extrabold uppercase tracking-widest text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20"></span>
+              <span class="text-[10px] font-bold text-slate-500">Clue Deck</span>
             </div>
-            <div class="md:col-span-9 space-y-1.5 text-center md:text-left">
-              <h4 class="text-rose-400 text-xs font-bold uppercase tracking-widest">Mystery Answer Discovered</h4>
-              <h3 id="flash-reveal-name" class="text-2xl font-black text-white"></h3>
-              <p id="flash-reveal-desc" class="text-xs text-slate-400"></p>
+
+            <div class="my-auto py-3">
+              <p id="flash-clue-text" class="text-sm md:text-base text-slate-200 font-medium leading-relaxed italic text-center whitespace-pre-line"></p>
+            </div>
+
+            <!-- Back-Side content (Revealed after choice is clicked) -->
+            <div id="flash-reveal-block" class="hidden mt-4 pt-4 border-t border-slate-850 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center animate-slideDown">
+              <div class="sm:col-span-3 flex justify-center">
+                <div id="flash-reveal-svg" class="w-16 h-16 bg-slate-950 p-1.5 rounded-lg border border-slate-800 flex items-center justify-center relative shadow-md"></div>
+              </div>
+              <div class="sm:col-span-9 space-y-1 text-center sm:text-left">
+                <h4 class="text-rose-400 text-[10px] font-bold uppercase tracking-widest">Mystery Answer Discovered</h4>
+                <h3 id="flash-reveal-name" class="text-lg font-black text-white"></h3>
+                <p id="flash-reveal-desc" class="text-[11px] text-slate-450 leading-relaxed"></p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Choices -->
-        <div id="flash-gameplay-interface" class="space-y-4">
-          <h3 class="text-xs font-bold uppercase tracking-widest text-slate-400 text-center">Select Match</h3>
-          <div id="flash-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Rendered dynamically -->
+          <!-- RIGHT COL: Choices / Feedback -->
+          <div class="md:col-span-5 flex flex-col justify-center gap-3">
+            <div id="flash-gameplay-interface" class="space-y-3">
+              <h3 class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 text-center md:text-left">Identify Instrument</h3>
+              <div id="flash-options" class="flex flex-col gap-2">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <div id="flash-action-panel" class="hidden text-center space-y-4 py-4 bg-slate-950/30 rounded-2xl border border-slate-850">
+              <p id="flash-feedback-text" class="text-sm font-bold"></p>
+              <button onclick="nextFlashcardQuestion()" class="px-6 py-2.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-450 hover:to-orange-450 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-md active:translate-y-0.5 transition-all">
+                NEXT STAGE ➔
+              </button>
+            </div>
           </div>
+
         </div>
 
-        <!-- Action panel -->
-        <div id="flash-action-panel" class="hidden text-center pt-2 animate-fadeIn">
-          <p id="flash-feedback-text" class="text-base font-bold mb-4"></p>
-          <button onclick="nextFlashcardQuestion()" class="px-8 py-3 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs uppercase tracking-wider shadow-lg active:translate-y-0.5 transition-all">
-            Next Flashcard ➔
-          </button>
-        </div>
       </div>
     </div>
 
   </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-slate-900 bg-slate-950 mt-16 text-slate-500 py-8">
-    <div class="max-w-7xl mx-auto px-4 text-center space-y-2 text-xs">
-      <p>Symphonia — High-Fidelity Audio Explorer utilizing standard browser-native Web Audio Synthesis API.</p>
-      <p>© 2026 Symphonia Interactive. Crafting acoustic environments online.</p>
-    </div>
-  </footer>
-
   <!-- ====================================================================
-      CORE INSTRUMENT DATASET & AUDIO CODE
+      CORE APPLICATION JS ENGINE
       ==================================================================== -->
   <script>
     const INSTRUMENTS_DATA = [
@@ -322,7 +319,7 @@
           pitchRange: 'A0 to C8 (Over 7 octaves)',
           avgLength: '1.5m to 2.7m (Grand)',
         },
-        color: 'from-amber-950 to-neutral-955',
+        color: 'from-amber-955 to-neutral-950',
         accentColor: 'amber-500',
         audioStyle: 'piano',
         baseFreq: 261.63, // Middle C
@@ -592,7 +589,7 @@
             <circle cx="103" cy="60" r="4" fill="#cbd5e1" />
             <path d="M40 110 L30 110 C25 110, 20 120, 20 135 C20 150, 45 155, 55 155" stroke="#eab308" stroke-width="6" stroke-linecap="round" fill="none" />
             <path d="M25 135 C25 135, 10 145, 10 165 C30 175, 55 170, 55 155 Z" fill="#eab308" stroke="#ca8a04" stroke-width="2" />
-            <ellipse cx="32" cy="162" rx="22" ry="7" transform="rotate(-15 32) 162" fill="#ca8a04" opacity="0.8" />
+            <ellipse cx="32" cy="162" rx="22" ry="7" transform="rotate(-15 32 162)" fill="#ca8a04" opacity="0.8" />
           </svg>
         `
       },
@@ -800,7 +797,7 @@
           pitchRange: 'Indeterminate / Highly customizable',
           avgLength: '35 cm diameter, 14 cm depth',
         },
-        color: 'from-rose-900 to-rose-950',
+        color: 'from-rose-900 to-rose-955',
         accentColor: 'rose-500',
         audioStyle: 'snare',
         baseFreq: 150, // Impact pitch
@@ -914,1238 +911,1259 @@
       }
     ];
 
-  // Chromatic notes layout configuration
-  const SCALE_NOTES = [
-    { label: 'C', mult: 1.0000, isBlack: false },
-    { label: 'C#', mult: 1.0595, isBlack: true },
-    { label: 'D', mult: 1.1225, isBlack: false },
-    { label: 'D#', mult: 1.1892, isBlack: true },
-    { label: 'E', mult: 1.2599, isBlack: false },
-    { label: 'F', mult: 1.3348, isBlack: false },
-    { label: 'F#', mult: 1.4142, isBlack: true },
-    { label: 'G', mult: 1.4983, isBlack: false },
-    { label: 'G#', mult: 1.5874, isBlack: true },
-    { label: 'A', mult: 1.6818, isBlack: false },
-    { label: 'A#', mult: 1.7818, isBlack: true },
-    { label: 'B', mult: 1.8877, isBlack: false },
-    { label: 'C2', mult: 2.0000, isBlack: false },
-  ];
+    // Chromatic notes layout configuration
+    const SCALE_NOTES = [
+      { label: 'C', mult: 1.0000, isBlack: false },
+      { label: 'C#', mult: 1.0595, isBlack: true },
+      { label: 'D', mult: 1.1225, isBlack: false },
+      { label: 'D#', mult: 1.1892, isBlack: true },
+      { label: 'E', mult: 1.2599, isBlack: false },
+      { label: 'F', mult: 1.3348, isBlack: false },
+      { label: 'F#', mult: 1.4142, isBlack: true },
+      { label: 'G', mult: 1.4983, isBlack: false },
+      { label: 'G#', mult: 1.5874, isBlack: true },
+      { label: 'A', mult: 1.6818, isBlack: false },
+      { label: 'A#', mult: 1.7818, isBlack: true },
+      { label: 'B', mult: 1.8877, isBlack: false },
+      { label: 'C2', mult: 2.0000, isBlack: false },
+    ];
 
-  const STRING_CONFIG = [
-    { name: 'String IV (Low)', mult: 0.75, note: 'G' },
-    { name: 'String III', mult: 1.00, note: 'D' },
-    { name: 'String II', mult: 1.50, note: 'A' },
-    { name: 'String I (High)', mult: 2.25, note: 'E' }
-  ];
+    const STRING_CONFIG = [
+      { name: 'String IV (Low)', mult: 0.75, note: 'G' },
+      { name: 'String III', mult: 1.00, note: 'D' },
+      { name: 'String II', mult: 1.50, note: 'A' },
+      { name: 'String I (High)', mult: 2.25, note: 'E' }
+    ];
 
-  const PERCUSSION_PADS = [
-    { name: 'Strike Center (Deep)', mult: 0.8, pitchLabel: 'Low Thud' },
-    { name: 'Strike Rim (Crisp)', mult: 1.2, pitchLabel: 'Rim Click' },
-    { name: 'Flam (Double Impact)', mult: 1.0, pitchLabel: 'Double Strike' },
-    { name: 'Roll (Rapid Tap)', mult: 1.5, pitchLabel: 'Buzz Roll' }
-  ];
+    const PERCUSSION_PADS = [
+      { name: 'Strike Center (Deep)', mult: 0.8, pitchLabel: 'Low Thud' },
+      { name: 'Strike Rim (Crisp)', mult: 1.2, pitchLabel: 'Rim Click' },
+      { name: 'Flam (Double Impact)', mult: 1.0, pitchLabel: 'Double Strike' },
+      { name: 'Roll (Rapid Tap)', mult: 1.5, pitchLabel: 'Buzz Roll' }
+    ];
 
-  // ==========================================
-  // DYNAMIC AUDIO CONTROLLER
-  // ==========================================
-  class SoundSynth {
-    constructor() {
-      this.ctx = null;
-    }
-    init() {
-      if (!this.ctx) {
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    // ====================================================================
+    // DYNAMIC AUDIO CONTROLLER WITH LOOKAHEAD AND SYSTEM SOUNDS
+    // ====================================================================
+    class SoundSynth {
+      constructor() {
+        this.ctx = null;
       }
-      if (this.ctx.state === 'suspended') {
-        this.ctx.resume();
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
       }
-    }
-    playNote(type, freq = 440) {
-      this.init();
-      const now = this.ctx.currentTime;
-      const masterGain = this.ctx.createGain();
-      masterGain.gain.setValueAtTime(0, now);
-      masterGain.connect(this.ctx.destination);
+      playNote(type, freq = 440) {
+        this.init();
+        const now = this.ctx.currentTime;
+        
+        // Standard 50ms scheduling offset to guarantee AudioContext is completely initialized
+        const playTime = now + 0.05;
 
-      switch (type) {
-        case 'piano': {
-          const osc1 = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
-          const osc3 = this.ctx.createOscillator();
-          const subGain = this.ctx.createGain();
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.setValueAtTime(0, now);
+        masterGain.connect(this.ctx.destination);
 
-          osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, now);
-          osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2, now);
-          osc3.type = 'sawtooth'; osc3.frequency.setValueAtTime(freq * 3, now);
+        switch (type) {
+          case 'piano': {
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const osc3 = this.ctx.createOscillator();
+            const subGain = this.ctx.createGain();
 
-          const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.6, now);
-          const g2 = this.ctx.createGain(); g2.gain.setValueAtTime(0.25, now);
-          const g3 = this.ctx.createGain(); g3.gain.setValueAtTime(0.08, now);
+            osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, playTime);
+            osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2, playTime);
+            osc3.type = 'sawtooth'; osc3.frequency.setValueAtTime(freq * 3, playTime);
 
-          osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
-          g1.connect(subGain); g2.connect(subGain); g3.connect(subGain);
-          subGain.connect(masterGain);
+            const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.6, playTime);
+            const g2 = this.ctx.createGain(); g2.gain.setValueAtTime(0.25, playTime);
+            const g3 = this.ctx.createGain(); g3.gain.setValueAtTime(0.08, playTime);
 
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.8, now + 0.01);
-          masterGain.gain.exponentialRampToValueAtTime(0.1, now + 0.4);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+            osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
+            g1.connect(subGain); g2.connect(subGain); g3.connect(subGain);
+            subGain.connect(masterGain);
 
-          osc1.start(now); osc2.start(now); osc3.start(now);
-          osc1.stop(now + 1.3); osc2.stop(now + 1.3); osc3.stop(now + 1.3);
-          break;
-        }
-        case 'organ': {
-          const harmFreqs = [freq, freq * 2, freq * 3, freq * 4];
-          const harmGains = [0.4, 0.35, 0.2, 0.15];
-          harmFreqs.forEach((f, idx) => {
-            const osc = this.ctx.createOscillator();
-            const gainNode = this.ctx.createGain();
-            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(f, now);
-            gainNode.gain.setValueAtTime(harmGains[idx], now);
-            osc.connect(gainNode);
-            gainNode.connect(masterGain);
-            osc.start(now);
-            osc.stop(now + 1.1);
-          });
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.7, now + 0.05);
-          masterGain.gain.setValueAtTime(0.7, now + 0.85);
-          masterGain.gain.linearRampToValueAtTime(0.001, now + 1.1);
-          break;
-        }
-        case 'harpsichord': {
-          const osc = this.ctx.createOscillator();
-          const pluckTransient = this.ctx.createOscillator();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          pluckTransient.type = 'triangle'; pluckTransient.frequency.setValueAtTime(freq * 4.05, now);
-          const hpf = this.ctx.createBiquadFilter();
-          hpf.type = 'highpass'; hpf.frequency.setValueAtTime(500, now);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.8, playTime + 0.01);
+            masterGain.gain.exponentialRampToValueAtTime(0.1, playTime + 0.4);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 1.2);
 
-          const mainGain = this.ctx.createGain();
-          const clickGain = this.ctx.createGain();
-          mainGain.gain.setValueAtTime(0.5, now);
-          mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-          clickGain.gain.setValueAtTime(0.4, now);
-          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-
-          osc.connect(hpf).connect(mainGain).connect(masterGain);
-          pluckTransient.connect(clickGain).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.9, now + 0.01);
-          masterGain.gain.exponentialRampToValueAtTime(0.1, now + 0.3);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-
-          osc.start(now); pluckTransient.start(now);
-          osc.stop(now + 0.8); pluckTransient.stop(now + 0.8);
-          break;
-        }
-        case 'violin': {
-          const osc = this.ctx.createOscillator();
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          lfo.frequency.setValueAtTime(6, now);
-          lfoGain.gain.setValueAtTime(5, now);
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(1000, now);
-
-          osc.connect(filter).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.6, now + 0.15);
-          masterGain.gain.setValueAtTime(0.6, now + 0.6);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-
-          lfo.start(now); osc.start(now);
-          lfo.stop(now + 1.0); osc.stop(now + 1.0);
-          break;
-        }
-        case 'cello': {
-          const osc = this.ctx.createOscillator();
-          const subOsc = this.ctx.createOscillator();
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          subOsc.type = 'triangle'; subOsc.frequency.setValueAtTime(freq * 0.5, now);
-
-          lfo.frequency.setValueAtTime(5.2, now);
-          lfoGain.gain.setValueAtTime(4, now);
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(750, now);
-          const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.5, now);
-          const g2 = this.ctx.createGain(); g2.gain.setValueAtTime(0.4, now);
-
-          osc.connect(g1).connect(filter);
-          subOsc.connect(g2).connect(filter);
-          filter.connect(masterGain);
-
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.7, now + 0.22);
-          masterGain.gain.setValueAtTime(0.7, now + 0.7);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
-
-          lfo.start(now); osc.start(now); subOsc.start(now);
-          lfo.stop(now + 1.2); osc.stop(now + 1.2); subOsc.stop(now + 1.2);
-          break;
-        }
-        case 'harp': {
-          const osc = this.ctx.createOscillator();
-          const pGain = this.ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-          pGain.gain.setValueAtTime(0.7, now);
-          pGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
-          osc.connect(pGain).connect(masterGain);
-          masterGain.gain.setValueAtTime(1.0, now);
-          osc.start(now); osc.stop(now + 1.2);
-          break;
-        }
-        case 'trumpet': {
-          const osc = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          filter.type = 'peaking'; filter.Q.setValueAtTime(5, now);
-          filter.frequency.setValueAtTime(200, now);
-          filter.frequency.exponentialRampToValueAtTime(2000, now + 0.08);
-          filter.frequency.exponentialRampToValueAtTime(900, now + 0.45);
-
-          osc.connect(filter).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.7, now + 0.05);
-          masterGain.gain.setValueAtTime(0.7, now + 0.5);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-          osc.start(now); osc.stop(now + 0.9);
-          break;
-        }
-        case 'trombone': {
-          const osc = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.linearRampToValueAtTime(freq * 0.92, now + 0.4);
-
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(150, now);
-          filter.frequency.exponentialRampToValueAtTime(1400, now + 0.12);
-          filter.frequency.exponentialRampToValueAtTime(550, now + 0.5);
-
-          osc.connect(filter).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.75, now + 0.08);
-          masterGain.gain.setValueAtTime(0.75, now + 0.6);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
-
-          osc.start(now); osc.stop(now + 1.1);
-          break;
-        }
-        case 'frenchhorn': {
-          const osc1 = this.ctx.createOscillator();
-          const osc2 = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, now);
-          osc2.type = 'sawtooth'; osc2.frequency.setValueAtTime(freq * 1.01, now);
-
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(250, now);
-          filter.frequency.exponentialRampToValueAtTime(650, now + 0.25);
-          filter.frequency.exponentialRampToValueAtTime(350, now + 0.7);
-
-          const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.6, now);
-          osc1.connect(g1); osc2.connect(g1);
-          g1.connect(filter).connect(masterGain);
-
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.7, now + 0.15);
-          masterGain.gain.setValueAtTime(0.7, now + 0.6);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-
-          osc1.start(now); osc2.start(now);
-          osc1.stop(now + 1.0); osc2.stop(now + 1.0);
-          break;
-        }
-        case 'flute': {
-          const osc = this.ctx.createOscillator();
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-          lfo.frequency.setValueAtTime(5.5, now);
-          lfoGain.gain.setValueAtTime(2.5, now);
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(900, now);
-
-          osc.connect(filter).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.65, now + 0.12);
-          masterGain.gain.setValueAtTime(0.65, now + 0.55);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-
-          lfo.start(now); osc.start(now);
-          lfo.stop(now + 0.9); osc.stop(now + 0.9);
-          break;
-        }
-        case 'saxophone': {
-          const osc = this.ctx.createOscillator();
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          lfo.frequency.setValueAtTime(5.8, now);
-          lfoGain.gain.setValueAtTime(4.5, now);
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-          const bandpass = this.ctx.createBiquadFilter();
-          bandpass.type = 'bandpass'; bandpass.Q.setValueAtTime(1.8, now);
-          bandpass.frequency.setValueAtTime(800, now);
-          bandpass.frequency.exponentialRampToValueAtTime(1400, now + 0.15);
-          bandpass.frequency.exponentialRampToValueAtTime(600, now + 0.55);
-
-          osc.connect(bandpass).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.68, now + 0.1);
-          masterGain.gain.setValueAtTime(0.68, now + 0.6);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-
-          lfo.start(now); osc.start(now);
-          lfo.stop(now + 0.95); osc.stop(now + 0.95);
-          break;
-        }
-        case 'clarinet': {
-          const osc = this.ctx.createOscillator();
-          const lfo = this.ctx.createOscillator();
-          const lfoGain = this.ctx.createGain();
-          osc.type = 'square'; osc.frequency.setValueAtTime(freq, now);
-          lfo.frequency.setValueAtTime(4.8, now);
-          lfoGain.gain.setValueAtTime(2.2, now);
-          lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = 'lowpass'; filter.frequency.setValueAtTime(850, now);
-
-          osc.connect(filter).connect(masterGain);
-          masterGain.gain.setValueAtTime(0, now);
-          masterGain.gain.linearRampToValueAtTime(0.65, now + 0.06);
-          masterGain.gain.setValueAtTime(0.65, now + 0.6);
-          masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-
-          lfo.start(now); osc.start(now);
-          lfo.stop(now + 0.9); osc.stop(now + 0.9);
-          break;
-        }
-        case 'snare': {
-          const bufferSize = this.ctx.sampleRate * 0.35;
-          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
+            osc1.start(playTime); osc2.start(playTime); osc3.start(playTime);
+            osc1.stop(playTime + 1.3); osc2.stop(playTime + 1.3); osc3.stop(playTime + 1.3);
+            break;
           }
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
+          case 'organ': {
+            const harmFreqs = [freq, freq * 2, freq * 3, freq * 4];
+            const harmGains = [0.4, 0.35, 0.2, 0.15];
+            harmFreqs.forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gainNode = this.ctx.createGain();
+              osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.setValueAtTime(f, playTime);
+              gainNode.gain.setValueAtTime(harmGains[idx], playTime);
+              osc.connect(gainNode);
+              gainNode.connect(masterGain);
+              osc.start(playTime);
+              osc.stop(playTime + 1.1);
+            });
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.7, playTime + 0.05);
+            masterGain.gain.setValueAtTime(0.7, playTime + 0.85);
+            masterGain.gain.linearRampToValueAtTime(0.001, playTime + 1.1);
+            break;
+          }
+          case 'harpsichord': {
+            const osc = this.ctx.createOscillator();
+            const pTransient = this.ctx.createOscillator();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            pTransient.type = 'triangle'; pTransient.frequency.setValueAtTime(freq * 4.05, playTime);
+            const hpf = this.ctx.createBiquadFilter();
+            hpf.type = 'highpass'; hpf.frequency.setValueAtTime(500, playTime);
 
-          const noiseFilter = this.ctx.createBiquadFilter();
-          noiseFilter.type = 'highpass'; noiseFilter.frequency.setValueAtTime(1000, now);
+            const mainGain = this.ctx.createGain();
+            const clickGain = this.ctx.createGain();
+            mainGain.gain.setValueAtTime(0.5, playTime);
+            mainGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.5);
+            clickGain.gain.setValueAtTime(0.4, playTime);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.04);
 
-          const noiseEnvelope = this.ctx.createGain();
-          noise.connect(noiseFilter); noiseFilter.connect(noiseEnvelope);
-          noiseEnvelope.connect(masterGain);
+            osc.connect(hpf).connect(mainGain).connect(masterGain);
+            pTransient.connect(clickGain).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.9, playTime + 0.01);
+            masterGain.gain.exponentialRampToValueAtTime(0.1, playTime + 0.3);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.7);
 
-          const osc = this.ctx.createOscillator();
-          const oscEnvelope = this.ctx.createGain();
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
-          osc.connect(oscEnvelope).connect(masterGain);
+            osc.start(playTime); pTransient.start(playTime);
+            osc.stop(playTime + 0.8); pTransient.stop(playTime + 0.8);
+            break;
+          }
+          case 'violin': {
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            lfo.frequency.setValueAtTime(6, playTime);
+            lfoGain.gain.setValueAtTime(5, playTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(1000, playTime);
 
-          noiseEnvelope.gain.setValueAtTime(0.7, now);
-          noiseEnvelope.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-          oscEnvelope.gain.setValueAtTime(0.8, now);
-          oscEnvelope.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+            osc.connect(filter).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.6, playTime + 0.15);
+            masterGain.gain.setValueAtTime(0.6, playTime + 0.6);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.9);
 
-          masterGain.gain.setValueAtTime(1.0, now);
-          noise.start(now); osc.start(now);
-          noise.stop(now + 0.35); osc.stop(now + 0.35);
-          break;
-        }
-        case 'xylophone': {
-          const osc = this.ctx.createOscillator();
-          const metalOvertones = this.ctx.createOscillator();
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
-          metalOvertones.type = 'sine'; metalOvertones.frequency.setValueAtTime(freq * 3.12, now);
+            lfo.start(playTime); osc.start(playTime);
+            lfo.stop(playTime + 1.0); osc.stop(playTime + 1.0);
+            break;
+          }
+          case 'cello': {
+            const osc = this.ctx.createOscillator();
+            const subOsc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            subOsc.type = 'triangle'; subOsc.frequency.setValueAtTime(freq * 0.5, playTime);
 
-          const mainGain = this.ctx.createGain();
-          const overtoneGain = this.ctx.createGain();
-          mainGain.gain.setValueAtTime(0.8, now);
-          mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          overtoneGain.gain.setValueAtTime(0.4, now);
-          overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            lfo.frequency.setValueAtTime(5.2, playTime);
+            lfoGain.gain.setValueAtTime(4, playTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
 
-          osc.connect(mainGain).connect(masterGain);
-          metalOvertones.connect(overtoneGain).connect(masterGain);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(750, playTime);
+            const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.5, playTime);
+            const g2 = this.ctx.createGain(); g2.gain.setValueAtTime(0.4, playTime);
 
-          masterGain.gain.setValueAtTime(1.0, now);
-          osc.start(now); metalOvertones.start(now);
-          osc.stop(now + 0.3); metalOvertones.stop(now + 0.1);
-          break;
-        }
-        case 'timpani': {
-          const osc = this.ctx.createOscillator();
-          const strikeClick = this.ctx.createOscillator();
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.2);
-          strikeClick.type = 'sine'; strikeClick.frequency.setValueAtTime(freq * 4.5, now);
+            osc.connect(g1).connect(filter);
+            subOsc.connect(g2).connect(filter);
+            filter.connect(masterGain);
 
-          const boomGain = this.ctx.createGain();
-          const clickGain = this.ctx.createGain();
-          boomGain.gain.setValueAtTime(0.9, now);
-          boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-          clickGain.gain.setValueAtTime(0.6, now);
-          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.7, playTime + 0.22);
+            masterGain.gain.setValueAtTime(0.7, playTime + 0.7);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 1.15);
 
-          osc.connect(boomGain).connect(masterGain);
-          strikeClick.connect(clickGain).connect(masterGain);
+            lfo.start(playTime); osc.start(playTime); subOsc.start(playTime);
+            lfo.stop(playTime + 1.2); osc.stop(playTime + 1.2); subOsc.stop(playTime + 1.2);
+            break;
+          }
+          case 'harp': {
+            const osc = this.ctx.createOscillator();
+            const pGain = this.ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, playTime);
+            pGain.gain.setValueAtTime(0.7, playTime);
+            pGain.gain.exponentialRampToValueAtTime(0.001, playTime + 1.1);
+            osc.connect(pGain).connect(masterGain);
+            
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(1.0, playTime);
+            osc.start(playTime); osc.stop(playTime + 1.2);
+            break;
+          }
+          case 'trumpet': {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            filter.type = 'peaking'; filter.Q.setValueAtTime(5, playTime);
+            filter.frequency.setValueAtTime(200, playTime);
+            filter.frequency.exponentialRampToValueAtTime(2000, playTime + 0.08);
+            filter.frequency.exponentialRampToValueAtTime(900, playTime + 0.45);
 
-          masterGain.gain.setValueAtTime(1.0, now);
-          osc.start(now); strikeClick.start(now);
-          osc.stop(now + 0.9); strikeClick.stop(now + 0.08);
-          break;
+            osc.connect(filter).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.7, playTime + 0.05);
+            masterGain.gain.setValueAtTime(0.7, playTime + 0.5);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.8);
+
+            osc.start(playTime); osc.stop(playTime + 0.9);
+            break;
+          }
+          case 'trombone': {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            osc.frequency.linearRampToValueAtTime(freq * 0.92, playTime + 0.4);
+
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(150, playTime);
+            filter.frequency.exponentialRampToValueAtTime(1400, playTime + 0.12);
+            filter.frequency.exponentialRampToValueAtTime(550, playTime + 0.5);
+
+            osc.connect(filter).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.75, playTime + 0.08);
+            masterGain.gain.setValueAtTime(0.75, playTime + 0.6);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 1.0);
+
+            osc.start(playTime); osc.stop(playTime + 1.1);
+            break;
+          }
+          case 'frenchhorn': {
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, playTime);
+            osc2.type = 'sawtooth'; osc2.frequency.setValueAtTime(freq * 1.01, playTime);
+
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(250, playTime);
+            filter.frequency.exponentialRampToValueAtTime(650, playTime + 0.25);
+            filter.frequency.exponentialRampToValueAtTime(350, playTime + 0.7);
+
+            const g1 = this.ctx.createGain(); g1.gain.setValueAtTime(0.6, playTime);
+            osc1.connect(g1); osc2.connect(g1);
+            g1.connect(filter).connect(masterGain);
+
+          masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.7, playTime + 0.15);
+            masterGain.gain.setValueAtTime(0.7, playTime + 0.6);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.9);
+
+            osc1.start(playTime); osc2.start(playTime);
+            osc1.stop(playTime + 1.0); osc2.stop(playTime + 1.0);
+            break;
+          }
+          case 'flute': {
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(freq, playTime);
+            lfo.frequency.setValueAtTime(5.5, playTime);
+            lfoGain.gain.setValueAtTime(2.5, playTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(900, playTime);
+
+            osc.connect(filter).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.65, playTime + 0.12);
+            masterGain.gain.setValueAtTime(0.65, playTime + 0.55);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.85);
+
+            lfo.start(playTime); osc.start(playTime);
+            lfo.stop(playTime + 0.9); osc.stop(playTime + 0.9);
+            break;
+          }
+          case 'saxophone': {
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, playTime);
+            lfo.frequency.setValueAtTime(5.8, playTime);
+            lfoGain.gain.setValueAtTime(4.5, playTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+            const bandpass = this.ctx.createBiquadFilter();
+            bandpass.type = 'bandpass'; bandpass.Q.setValueAtTime(1.8, now);
+            bandpass.frequency.setValueAtTime(800, playTime);
+            bandpass.frequency.exponentialRampToValueAtTime(1400, playTime + 0.15);
+            bandpass.frequency.exponentialRampToValueAtTime(600, playTime + 0.55);
+
+            osc.connect(bandpass).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.68, playTime + 0.1);
+            masterGain.gain.setValueAtTime(0.68, playTime + 0.6);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.9);
+
+            lfo.start(playTime); osc.start(playTime);
+            lfo.stop(playTime + 0.95); osc.stop(playTime + 0.95);
+            break;
+          }
+          case 'clarinet': {
+            const osc = this.ctx.createOscillator();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+            osc.type = 'square'; osc.frequency.setValueAtTime(freq, playTime);
+            lfo.frequency.setValueAtTime(4.8, playTime);
+            lfoGain.gain.setValueAtTime(2.2, playTime);
+            lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass'; filter.frequency.setValueAtTime(850, playTime);
+
+            osc.connect(filter).connect(masterGain);
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.65, playTime + 0.06);
+            masterGain.gain.setValueAtTime(0.65, playTime + 0.6);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.85);
+
+            lfo.start(playTime); osc.start(playTime);
+            lfo.stop(playTime + 0.9); osc.stop(playTime + 0.9);
+            break;
+          }
+          case 'snare': {
+            const bufferSize = this.ctx.sampleRate * 0.35;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const noiseFilter = this.ctx.createBiquadFilter();
+            noiseFilter.type = 'highpass'; noiseFilter.frequency.setValueAtTime(1000, playTime);
+
+            const noiseEnvelope = this.ctx.createGain();
+            noise.connect(noiseFilter); noiseFilter.connect(noiseEnvelope);
+            noiseEnvelope.connect(masterGain);
+
+            const osc = this.ctx.createOscillator();
+            const oscEnvelope = this.ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, playTime);
+            osc.frequency.exponentialRampToValueAtTime(80, playTime + 0.1);
+            osc.connect(oscEnvelope).connect(masterGain);
+
+            noiseEnvelope.gain.setValueAtTime(0, now);
+            noiseEnvelope.gain.setValueAtTime(0.7, playTime);
+            noiseEnvelope.gain.exponentialRampToValueAtTime(0.01, playTime + 0.22);
+            oscEnvelope.gain.setValueAtTime(0, now);
+            oscEnvelope.gain.setValueAtTime(0.8, playTime);
+            oscEnvelope.gain.exponentialRampToValueAtTime(0.01, playTime + 0.08);
+
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(1.0, playTime);
+            noise.start(playTime); osc.start(playTime);
+            noise.stop(playTime + 0.35); osc.stop(playTime + 0.35);
+            break;
+          }
+          case 'xylophone': {
+            const osc = this.ctx.createOscillator();
+            const metalOvertones = this.ctx.createOscillator();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, playTime);
+            metalOvertones.type = 'sine'; metalOvertones.frequency.setValueAtTime(freq * 3.12, playTime);
+
+            const mainGain = this.ctx.createGain();
+            const overtoneGain = this.ctx.createGain();
+            mainGain.gain.setValueAtTime(0, now);
+            mainGain.gain.setValueAtTime(0.8, playTime);
+            mainGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.25);
+            overtoneGain.gain.setValueAtTime(0, now);
+            overtoneGain.gain.setValueAtTime(0.4, playTime);
+            overtoneGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.08);
+
+            osc.connect(mainGain).connect(masterGain);
+            metalOvertones.connect(overtoneGain).connect(masterGain);
+
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(1.0, playTime);
+            osc.start(playTime); metalOvertones.start(playTime);
+            osc.stop(playTime + 0.3); metalOvertones.stop(playTime + 0.1);
+            break;
+          }
+          case 'timpani': {
+            const osc = this.ctx.createOscillator();
+            const strikeClick = this.ctx.createOscillator();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, playTime);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.72, playTime + 0.2);
+            strikeClick.type = 'sine'; strikeClick.frequency.setValueAtTime(freq * 4.5, playTime);
+
+            const boomGain = this.ctx.createGain();
+            const clickGain = this.ctx.createGain();
+            boomGain.gain.setValueAtTime(0, now);
+            boomGain.gain.setValueAtTime(0.9, playTime);
+            boomGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.85);
+            clickGain.gain.setValueAtTime(0, now);
+            clickGain.gain.setValueAtTime(0.6, playTime);
+            clickGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.04);
+
+            osc.connect(boomGain).connect(masterGain);
+            strikeClick.connect(clickGain).connect(masterGain);
+
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(1.0, playTime);
+            osc.start(playTime); strikeClick.start(playTime);
+            osc.stop(playTime + 0.9); strikeClick.stop(playTime + 0.08);
+            break;
+          }
+          case 'error': {
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            
+            // Detuned, low sliding pitch buzzer sound (worn buzz)
+            osc1.frequency.setValueAtTime(120, playTime);
+            osc1.frequency.linearRampToValueAtTime(75, playTime + 0.4);
+            osc2.frequency.setValueAtTime(118.5, playTime);
+            osc2.frequency.linearRampToValueAtTime(73.5, playTime + 0.4);
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(350, playTime);
+            filter.frequency.linearRampToValueAtTime(180, playTime + 0.4);
+            filter.Q.setValueAtTime(8, playTime);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(masterGain);
+
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(0, playTime);
+            masterGain.gain.linearRampToValueAtTime(0.5, playTime + 0.04);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, playTime + 0.45);
+
+            osc1.start(playTime);
+            osc2.start(playTime);
+            osc1.stop(playTime + 0.5);
+            osc2.stop(playTime + 0.5);
+            break;
+          }
+          case 'success': {
+            // Play a rapid, sweet arpeggio (C5 -> E5 -> G5 -> C6)
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const pGain = this.ctx.createGain();
+              
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, playTime + (idx * 0.06));
+
+              pGain.gain.setValueAtTime(0, now);
+              pGain.gain.setValueAtTime(0, playTime + (idx * 0.06));
+              pGain.gain.linearRampToValueAtTime(0.3, playTime + (idx * 0.06) + 0.02);
+              pGain.gain.exponentialRampToValueAtTime(0.001, playTime + (idx * 0.06) + 0.3);
+
+              osc.connect(pGain).connect(masterGain);
+              osc.start(playTime + (idx * 0.06));
+              osc.stop(playTime + (idx * 0.06) + 0.35);
+            });
+
+            masterGain.gain.setValueAtTime(0, now);
+            masterGain.gain.setValueAtTime(1.0, playTime);
+            break;
+          }
         }
       }
     }
-  }
 
-  const synthInstance = new SoundSynth();
+    const synthInstance = new SoundSynth();
 
-  // ==========================================
-  // COMPONENT STATE CONTROLLERS
-  // ==========================================
-  let filterCategory = 'All';
-  let selectedInst = INSTRUMENTS_DATA[0];
+    // ==========================================
+    // COMPONENT STATE CONTROLLERS
+    // ==========================================
+    let filterCategory = 'All';
+    let selectedInst = INSTRUMENTS_DATA[0];
 
-  // Game Stats
-  let earScore = 0;
-  let earAttempts = 0;
-  let earStreak = 0;
-  let targetInstrument = null;
-  let earOptions = [];
-  let earQuizState = 'idle'; // 'idle' | 'playing' | 'answered'
-  let userEarSelection = null;
-  let earShowHint = false;
+    // Game Stats
+    let earScore = 0;
+    let earAttempts = 0;
+    let earStreak = 0;
+    let targetInstrument = null;
+    let earOptions = [];
+    let earQuizState = 'idle'; // 'idle' | 'playing' | 'answered'
+    let userEarSelection = null;
+    let earShowHint = false;
 
-  let flashScore = 0;
-  let flashAttempts = 0;
-  let flashStreak = 0;
-  let targetFlashInst = null;
-  let flashOptions = [];
-  let flashQuizState = 'idle'; // 'idle' | 'playing' | 'answered'
-  let userFlashSelection = null;
-  let clueType = 'description';
+    let flashScore = 0;
+    let flashAttempts = 0;
+    let flashStreak = 0;
+    let targetFlashInst = null;
+    let flashOptions = [];
+    let flashQuizState = 'idle'; // 'idle' | 'playing' | 'answered'
+    let userFlashSelection = null;
+    let clueType = 'description';
 
-  // State trigger triggers rerenders of dynamic DOM
-  function rerender() {
-    renderCategoryFilters();
-    renderInstrumentsList();
-    renderDetailShowcase();
-    renderEarArena();
-    renderFlashcardGym();
-  }
-
-  // ==========================================
-  // PLAY INSTRUMENT UTILS
-  // ==========================================
-  function playInstrumentAudio(audioStyle, freq, id = null) {
-    try {
-      synthInstance.playNote(audioStyle, freq);
-      toggleVisualizer(true);
-      setTimeout(() => toggleVisualizer(false), 950);
-    } catch (e) {
-      console.error(e);
+    // State trigger triggers rerenders of dynamic DOM
+    function rerender() {
+      renderCategoryFilters();
+      renderInstrumentsList();
+      renderDetailShowcase();
+      renderEarArena();
+      renderFlashcardGym();
     }
-  }
 
-  function toggleVisualizer(show) {
-    const viz = document.getElementById('visualizer-floater');
-    if (viz) {
-      if (show) {
-        viz.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
-      } else {
-        viz.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+    // ==========================================
+    // PLAY INSTRUMENT UTILS
+    // ==========================================
+    function playInstrumentAudio(audioStyle, freq, id = null) {
+      try {
+        synthInstance.playNote(audioStyle, freq);
+        toggleVisualizer(true);
+        setTimeout(() => toggleVisualizer(false), 950);
+      } catch (e) {
+        console.error(e);
       }
     }
-  }
 
-  // ==========================================
-  // DOM RENDERING & TAB CHANGING
-  // ==========================================
-  function switchTab(tabId) {
-    document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
-    
-    // De-activate all navigation buttons
-    const navButtons = document.querySelectorAll('header button');
-    navButtons.forEach(btn => {
-      btn.classList.remove('bg-gradient-to-r', 'from-amber-500', 'to-amber-600', 'text-slate-950', 'shadow-md', 'shadow-amber-500/10');
-      btn.classList.add('text-slate-400', 'hover:text-slate-100');
-    });
-
-    if (tabId === 'library') {
-      document.getElementById('tab-library').classList.remove('hidden');
-      navButtons[0].classList.add('bg-gradient-to-r', 'from-amber-500', 'to-amber-600', 'text-slate-950', 'shadow-md', 'shadow-amber-500/10');
-      navButtons[0].classList.remove('text-slate-400', 'hover:text-slate-100');
-    } else if (tabId === 'practice') {
-      document.getElementById('tab-practice').classList.remove('hidden');
-      navButtons[1].classList.add('bg-gradient-to-r', 'from-amber-500', 'to-amber-600', 'text-slate-950', 'shadow-md', 'shadow-amber-500/10');
-      navButtons[1].classList.remove('text-slate-400', 'hover:text-slate-100');
-      if (earQuizState === 'idle') startNewPracticeQuestion();
-    } else if (tabId === 'flashcards') {
-      document.getElementById('tab-flashcards').classList.remove('hidden');
-      navButtons[2].classList.add('bg-gradient-to-r', 'from-amber-500', 'to-amber-600', 'text-slate-950', 'shadow-md', 'shadow-amber-500/10');
-      navButtons[2].classList.remove('text-slate-400', 'hover:text-slate-100');
-      if (flashQuizState === 'idle') startNewFlashcardQuestion();
+    function toggleVisualizer(show) {
+      const viz = document.getElementById('visualizer-floater');
+      if (viz) {
+        if (show) {
+          viz.classList.remove('translate-y-8', 'opacity-0', 'pointer-events-none');
+        } else {
+          viz.classList.add('translate-y-8', 'opacity-0', 'pointer-events-none');
+        }
+      }
     }
-  }
 
-  // ==========================================
-  // TAB 1: LIBRARY RENDERING
-  // ==========================================
-  function renderCategoryFilters() {
-    const container = document.getElementById('category-filters');
-    if (!container) return;
-    container.innerHTML = '';
-    categories.forEach(cat => {
-      const isSelected = filterCategory === cat;
-      const btn = document.createElement('button');
-      btn.className = `px-4 py-2 rounded-xl text-xs font-medium tracking-wide border transition-all whitespace-nowrap ${
-        isSelected
-          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-          : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200'
-      }`;
-      btn.textContent = cat;
-      btn.onclick = () => {
-        filterCategory = cat;
-        rerender();
-      };
-      container.appendChild(btn);
-    });
-  }
-
-  function renderInstrumentsList() {
-    const container = document.getElementById('instruments-list');
-    if (!container) return;
-    container.innerHTML = '';
-    
-    const filtered = filterCategory === 'All'
-      ? INSTRUMENTS_DATA
-      : INSTRUMENTS_DATA.filter(inst => inst.category === filterCategory);
-
-    filtered.forEach(inst => {
-      const isSelected = selectedInst.id === inst.id;
-      const div = document.createElement('div');
-      div.className = `group relative overflow-hidden p-4 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center gap-4 ${
-        isSelected
-          ? 'bg-gradient-to-r from-slate-900 to-slate-900/60 border-amber-500/50 shadow-lg shadow-amber-500/5'
-          : 'bg-slate-900/40 border-slate-800/80 hover:bg-slate-900/80 hover:border-slate-700/80'
-      }`;
+    // ==========================================
+    // DOM RENDERING & TAB CHANGING
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll('main > div').forEach(div => div.classList.add('hidden'));
       
-      div.onclick = () => {
-        selectedInst = inst;
-        playInstrumentAudio(inst.audioStyle, inst.baseFreq);
-        rerender();
-      };
+      // De-activate all navigation buttons
+      const navButtons = document.querySelectorAll('header button');
+      navButtons.forEach(btn => {
+        btn.className = "px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 text-slate-400 hover:text-slate-200 flex items-center gap-1.5";
+      });
 
-      div.innerHTML = `
-        ${isSelected ? `<div class="absolute inset-0 bg-gradient-to-br ${inst.color} opacity-10 pointer-events-none"></div>` : ''}
-        <div class="relative w-16 h-16 bg-slate-950 rounded-xl border border-slate-800/80 flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden">
-          ${inst.renderGraphic()}
-          <div class="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
-            <i data-lucide="play" class="w-6 h-6 text-amber-400"></i>
+      if (tabId === 'library') {
+        document.getElementById('tab-library').classList.remove('hidden');
+        navButtons[0].className = "px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10";
+      } else if (tabId === 'practice') {
+        document.getElementById('tab-practice').classList.remove('hidden');
+        navButtons[1].className = "px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10";
+        if (earQuizState === 'idle') startNewPracticeQuestion();
+      } else if (tabId === 'flashcards') {
+        document.getElementById('tab-flashcards').classList.remove('hidden');
+        navButtons[2].className = "px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition-all duration-200 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md shadow-amber-500/10";
+        if (flashQuizState === 'idle') startNewFlashcardQuestion();
+      }
+    }
+
+    // ==========================================
+    // TAB 1: LIBRARY RENDERING
+    // ==========================================
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      if (!container) return;
+      container.innerHTML = '';
+      categories.forEach(cat => {
+        const isSelected = filterCategory === cat;
+        const btn = document.createElement('button');
+        btn.className = `px-3.5 py-1.5 rounded-xl text-[10px] font-bold tracking-wider border transition-all whitespace-nowrap ${
+          isSelected
+            ? 'bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-sm'
+            : 'bg-slate-900/60 text-slate-450 border-slate-800/80 hover:border-slate-700/80 hover:text-slate-200'
+        }`;
+        btn.textContent = cat.toUpperCase();
+        btn.onclick = () => {
+          filterCategory = cat;
+          rerender();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderInstrumentsList() {
+      const container = document.getElementById('instruments-list');
+      if (!container) return;
+      container.innerHTML = '';
+      
+      const filtered = filterCategory === 'All'
+        ? INSTRUMENTS_DATA
+        : INSTRUMENTS_DATA.filter(inst => inst.category === filterCategory);
+
+      filtered.forEach(inst => {
+        const isSelected = selectedInst.id === inst.id;
+        const div = document.createElement('div');
+        div.className = `group relative overflow-hidden p-3 rounded-2xl border transition-all duration-300 cursor-pointer flex items-center gap-3.5 ${
+          isSelected
+            ? 'bg-gradient-to-r from-slate-900 to-slate-900/60 border-amber-500/40 shadow-lg shadow-amber-500/5'
+            : 'bg-slate-900/40 border-slate-850 hover:bg-slate-900/70 hover:border-slate-800/80'
+        }`;
+        
+        div.onclick = () => {
+          selectedInst = inst;
+          playInstrumentAudio(inst.audioStyle, inst.baseFreq);
+          rerender();
+        };
+
+        div.innerHTML = `
+          ${isSelected ? `<div class="absolute inset-0 bg-gradient-to-br ${inst.color} opacity-[0.07] pointer-events-none"></div>` : ''}
+          <div class="relative w-12 h-12 bg-slate-950 rounded-xl border border-slate-800/60 flex-shrink-0 group-hover:scale-105 transition-transform overflow-hidden flex items-center justify-center p-1">
+            ${inst.renderGraphic()}
+            <div class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
+              <i data-lucide="play" class="w-4 h-4 text-amber-400"></i>
+            </div>
           </div>
-        </div>
-        <div class="flex-1 min-w-0">
-          <div class="flex justify-between items-start gap-1">
-            <h3 class="font-semibold truncate transition-colors ${isSelected ? 'text-amber-400' : 'text-slate-100'}">${inst.name}</h3>
-            <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-widest">${inst.category}</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-center gap-1 mb-0.5">
+              <h3 class="font-bold text-xs truncate transition-colors ${isSelected ? 'text-amber-400' : 'text-slate-100'}">${inst.name}</h3>
+              <span class="text-[8px] font-bold text-slate-500 uppercase tracking-widest">${inst.category}</span>
+            </div>
+            <p class="text-[10px] text-slate-450 truncate">${inst.family}</p>
           </div>
-          <p class="text-xs text-slate-400 truncate mt-0.5">${inst.family}</p>
-          <p class="text-[11px] text-slate-500 mt-1 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
-            ${inst.origin}
-          </p>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    function renderDetailShowcase() {
+      const container = document.getElementById('showcase-area');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="grid grid-cols-1 gap-6">
+          <!-- MAIN FOCUS WORKSTATION (Proximity grouping: Graphic, Bio, and Performance ZONE) -->
+          <div class="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-b ${selectedInst.color} p-6 md:p-8 flex flex-col gap-6 shadow-2xl">
+            <div class="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="flex flex-col sm:flex-row gap-6 items-center">
+              <div class="w-32 h-32 bg-slate-950/70 p-3 rounded-2xl border border-slate-800 flex-shrink-0 flex items-center justify-center relative shadow-2xl">
+                ${selectedInst.renderGraphic()}
+                <span class="absolute -bottom-1.5 bg-slate-900/90 text-[9px] text-amber-500 font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full border border-slate-800/80 shadow">
+                  ${selectedInst.category}
+                </span>
+              </div>
+              <div class="flex-1 text-center sm:text-left space-y-2">
+                <div>
+                  <span class="text-[9px] uppercase font-extrabold tracking-widest text-amber-500/90 block">${selectedInst.family}</span>
+                  <h2 class="text-2xl font-black tracking-tight text-white mt-0.5">${selectedInst.name}</h2>
+                </div>
+                <p class="text-xs md:text-sm text-slate-350 leading-relaxed max-w-xl">${selectedInst.description}</p>
+                <div class="pt-1.5 flex flex-wrap gap-2 justify-center sm:justify-start">
+                  <button onclick="playInstrumentAudio('${selectedInst.audioStyle}', ${selectedInst.baseFreq})" class="px-4 py-2 bg-slate-950/85 border border-slate-800 hover:border-slate-700 hover:bg-slate-950 text-slate-100 rounded-xl text-[10px] font-extrabold tracking-wider uppercase transition-all flex items-center gap-1.5 shadow-lg active:translate-y-0.5">
+                    <i data-lucide="play" class="w-3.5 h-3.5 text-amber-500"></i> PLAY DEFAULT PITCH
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- INTEGRATED PERFORMANCE ZONE (Grouped closely with Bio for direct audio play) -->
+            <div class="p-4 md:p-5 rounded-2xl bg-slate-950/80 border border-slate-800/60 shadow-inner relative">
+              <div class="absolute top-3 right-3 flex items-center gap-1 text-[8px] text-amber-400 font-extrabold tracking-widest bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                <i data-lucide="music" class="w-3 h-3 animate-pulse"></i>
+                <span>PERFORMANCE ZONE</span>
+              </div>
+              <h3 class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-4">
+                Interactive Play Deck
+              </h3>
+              <div id="interactive-play-deck-inner"></div>
+            </div>
+          </div>
+
+          <!-- SECONDARY SPECIFICATIONS & TRIVIA PANEL -->
+          <div class="bg-slate-900/60 border border-slate-850 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6 shadow-xl">
+            <!-- Left Sub-Grid: Specifications Blueprint -->
+            <div class="space-y-4">
+              <h4 class="text-[10px] font-extrabold uppercase tracking-widest text-amber-500/90 flex items-center gap-1">
+                <span>⚙️</span> Technical Metadata
+              </h4>
+              <div class="space-y-2.5">
+                <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-850 flex justify-between items-center gap-4">
+                  <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Materials</span>
+                  <span class="text-xs font-semibold text-slate-200 text-right">${selectedInst.specs.material}</span>
+                </div>
+                <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-850 flex justify-between items-center gap-4">
+                  <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Range</span>
+                  <span class="text-xs font-semibold text-slate-200 text-right">${selectedInst.specs.pitchRange}</span>
+                </div>
+                <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-850 flex justify-between items-center gap-4">
+                  <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Historical Era</span>
+                  <span class="text-xs font-semibold text-slate-200 text-right">${selectedInst.era}</span>
+                </div>
+                <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-850 flex justify-between items-center gap-4">
+                  <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Origin</span>
+                  <span class="text-xs font-semibold text-slate-200 text-right">${selectedInst.origin}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Sub-Grid: Trivia & facts -->
+            <div class="space-y-3">
+              <h4 class="text-[10px] font-extrabold uppercase tracking-widest text-amber-500/90 flex items-center gap-1">
+                <span>💡</span> Acoustic Blueprint Facts
+              </h4>
+              <div class="space-y-2">
+                ${selectedInst.facts.map((fact, index) => `
+                  <div class="flex gap-2.5 items-start bg-slate-950/40 p-3 rounded-xl border border-slate-850 text-xs text-slate-300 leading-relaxed">
+                    <span class="text-amber-500 font-extrabold text-[10px] mt-0.5">#${index + 1}</span>
+                    <p class="text-slate-300 text-xs leading-normal">${fact}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
         </div>
       `;
-      container.appendChild(div);
-    });
-    lucide.createIcons();
-  }
 
-  function renderDetailShowcase() {
-    const container = document.getElementById('showcase-area');
-    if (!container) return;
-    container.innerHTML = `
-      <div class="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-b ${selectedInst.color} p-6 md:p-8">
-        <div class="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none"></div>
+      renderPlayDeck();
+      lucide.createIcons();
+    }
+
+    function renderPlayDeck() {
+      const container = document.getElementById('interactive-play-deck-inner');
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (selectedInst.category === 'Keyboards') {
+        const outerDiv = document.createElement('div');
+        outerDiv.className = 'space-y-3';
         
-        <div class="flex flex-col md:flex-row gap-8 items-center pb-6 border-b border-slate-800/80">
-          <div class="w-40 h-44 bg-slate-950/70 p-4 rounded-2xl border border-slate-800 flex-shrink-0 flex items-center justify-center relative shadow-2xl">
-            ${selectedInst.renderGraphic()}
-            <span class="absolute bottom-2 right-2 bg-slate-900/90 text-[10px] text-slate-400 font-bold px-2 py-0.5 rounded-md border border-slate-800">${selectedInst.category}</span>
-          </div>
-          <div class="flex-1 text-center md:text-left space-y-3">
-            <div class="space-y-1">
-              <span class="text-xs uppercase font-extrabold tracking-widest text-amber-500">${selectedInst.family}</span>
-              <h2 class="text-3xl font-black tracking-tight text-white">${selectedInst.name}</h2>
-            </div>
-            <p class="text-sm text-slate-300 leading-relaxed max-w-lg">${selectedInst.description}</p>
-            <div class="pt-1 flex flex-wrap gap-2 justify-center md:justify-start">
-              <button onclick="playInstrumentAudio('${selectedInst.audioStyle}', ${selectedInst.baseFreq})" class="px-5 py-2.5 bg-slate-950/85 border border-slate-700 hover:border-slate-500 hover:bg-slate-950 text-slate-100 rounded-xl text-xs font-bold tracking-wider uppercase transition-all flex items-center gap-2 shadow-lg active:translate-y-0.5">
-                <i data-lucide="play" class="w-4 h-4 text-amber-400"></i> Play Default Pitch
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- PERFORMANCE ZONE -->
-        <div class="mt-6 p-5 rounded-2xl bg-slate-950/70 border border-slate-800/80 shadow-inner relative">
-          <div class="absolute top-3 right-3 flex items-center gap-1.5 text-[10px] text-amber-400 font-bold tracking-wider bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-            <i data-lucide="music" class="w-3.5 h-3.5 animate-pulse"></i>
-            <span>PERFORMANCE ZONE</span>
-          </div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-1">
-            Interactive Play Deck
-            <span class="text-[11px] text-slate-500 font-normal normal-case"> - Tap triggers below to play:</span>
-          </h3>
-          <div id="interactive-play-deck-inner"></div>
-        </div>
-
-        <!-- Specs Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-6 mt-4">
-          <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
-            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Key Materials</span>
-            <p class="text-xs font-semibold text-slate-200">${selectedInst.specs.material}</p>
-          </div>
-          <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
-            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Acoustic Range</span>
-            <p class="text-xs font-semibold text-slate-200">{selectedInst.specs.pitchRange}</p>
-          </div>
-          <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800/60">
-            <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-1">Typical Size</span>
-            <p class="text-xs font-semibold text-slate-200">${selectedInst.specs.avgLength}</p>
-          </div>
-        </div>
-
-        <div class="mt-6 p-4 rounded-2xl bg-slate-950/20 border border-slate-800/40">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="bg-amber-500/10 text-amber-500 p-1 rounded-md text-xs">🏛️</span>
-            <h4 class="text-xs font-bold uppercase tracking-widest text-slate-300">Historical Blueprint</h4>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <span class="text-slate-500 block mb-0.5">Place of Origin</span>
-              <p class="font-semibold text-slate-200">${selectedInst.origin}</p>
-            </div>
-            <div>
-              <span class="text-slate-500 block mb-0.5">Era Classification</span>
-              <p class="font-semibold text-slate-200">${selectedInst.era}</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-widest text-amber-500 flex items-center gap-2">
-            <span>💡</span> Awesome Facts
-          </h4>
-          <ul class="space-y-2 text-xs text-slate-300 leading-relaxed list-none pl-0">
-            ${selectedInst.facts.map((fact, index) => `
-              <li class="flex gap-2.5 items-start bg-slate-950/40 p-3 rounded-xl border border-slate-800/60">
-                <span class="text-amber-500 mt-0.5 font-bold">#${index + 1}</span>
-                <span>${fact}</span>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-      </div>
-    `;
-
-    renderPlayDeck();
-    lucide.createIcons();
-  }
-
-  function renderPlayDeck() {
-    const container = document.getElementById('interactive-play-deck-inner');
-    if (!container) return;
-    container.innerHTML = '';
-
-    if (selectedInst.category === 'Keyboards') {
-      // Draw keyboard
-      const outerDiv = document.createElement('div');
-      outerDiv.className = 'space-y-4';
-      
-      const keyboardWrap = document.createElement('div');
-      keyboardWrap.className = 'relative h-32 flex justify-center bg-slate-950 p-2 rounded-xl border border-slate-800 select-none overflow-x-auto';
-      
-      const innerKeys = document.createElement('div');
-      innerKeys.className = 'flex relative h-full';
-
-      // Draw white keys
-      SCALE_NOTES.forEach(note => {
-        if (note.isBlack) return;
-        const btn = document.createElement('button');
-        btn.className = 'relative w-10 sm:w-12 h-full border-r border-slate-300 rounded-b-md transition-all bg-white hover:bg-neutral-100 flex items-end justify-center pb-2';
-        btn.style.zIndex = '1';
-        btn.innerHTML = `<span class="text-[10px] font-bold text-slate-800">${note.label}</span>`;
-        btn.onclick = (e) => {
-          triggerPhysicalPlay(btn, selectedInst.audioStyle, selectedInst.baseFreq, note.mult);
-        };
-        innerKeys.appendChild(btn);
-      });
-
-      // Draw black keys
-      SCALE_NOTES.forEach((note, index) => {
-        if (!note.isBlack) return;
-        const leftOffset = (index === 1) ? 26 : (index === 3) ? 74 : (index === 6) ? 168 : (index === 8) ? 216 : (index === 10) ? 264 : 0;
-        const btn = document.createElement('button');
-        btn.className = 'absolute w-6 sm:w-8 h-3/5 rounded-b transition-all border border-black bg-neutral-900 hover:bg-neutral-800 flex items-end justify-center pb-1';
-        btn.style.left = `${leftOffset}px`;
-        btn.style.zIndex = '10';
-        btn.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.5)';
-        btn.innerHTML = `<span class="text-[8px] font-bold text-white">${note.label}</span>`;
-        btn.onclick = (e) => {
-          triggerPhysicalPlay(btn, selectedInst.audioStyle, selectedInst.baseFreq, note.mult);
-        };
-        innerKeys.appendChild(btn);
-      });
-
-      keyboardWrap.appendChild(innerKeys);
-      outerDiv.appendChild(keyboardWrap);
-      outerDiv.innerHTML += `<p class="text-[10px] text-slate-500 text-center italic">Authentic chromatic layout. Tap any key to play customized pitch registers.</p>`;
-      container.appendChild(outerDiv);
-
-    } else if (selectedInst.category === 'Strings') {
-      const outerDiv = document.createElement('div');
-      outerDiv.className = 'space-y-4';
-
-      const stringsBlock = document.createElement('div');
-      stringsBlock.className = 'bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-3 relative overflow-hidden';
-      
-      STRING_CONFIG.forEach((str, idx) => {
-        const row = document.createElement('div');
-        row.className = 'flex items-center gap-4 relative z-10';
+        const keyboardWrap = document.createElement('div');
+        keyboardWrap.className = 'relative h-28 flex justify-center bg-slate-950 p-1.5 rounded-xl border border-slate-850 select-none overflow-x-auto';
         
-        let fretButtons = '';
-        [1.0, 1.25, 1.5, 1.75].forEach((fretMult, fIdx) => {
-          const label = fIdx === 0 ? 'Open' : `Fret ${fIdx}`;
-          fretButtons += `
-            <button onclick="pluckString(${idx}, ${str.mult * fretMult}, this)" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 rounded-md text-[10px] font-semibold text-amber-500 hover:border-amber-500/40 transition-all active:scale-95">
-              ${label}
-            </button>
-          `;
+        const innerKeys = document.createElement('div');
+        innerKeys.className = 'flex relative h-full';
+
+        // Draw white keys
+        SCALE_NOTES.forEach(note => {
+          if (note.isBlack) return;
+          const btn = document.createElement('button');
+          btn.className = 'relative w-9 sm:w-11 h-full border-r border-slate-300 rounded-b-md transition-all bg-white hover:bg-neutral-100 flex items-end justify-center pb-1.5';
+          btn.style.zIndex = '1';
+          btn.innerHTML = `<span class="text-[9px] font-extrabold text-slate-800">${note.label}</span>`;
+          btn.onclick = (e) => {
+            triggerPhysicalPlay(btn, selectedInst.audioStyle, selectedInst.baseFreq, note.mult, false);
+          };
+          innerKeys.appendChild(btn);
         });
 
-        row.innerHTML = `
-          <span class="text-[10px] font-extrabold text-slate-500 w-16 uppercase">${str.name}</span>
-          <div class="flex-1 relative h-6 flex items-center">
-            <div id="string-line-${idx}" class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-600 rounded-full transition-all opacity-80"></div>
-          </div>
-          <div class="flex gap-1.5">${fretButtons}</div>
-        `;
-        stringsBlock.appendChild(row);
-      });
+        // Draw black keys
+        SCALE_NOTES.forEach((note, index) => {
+          if (!note.isBlack) return;
+          const leftOffset = (index === 1) ? 24 : (index === 3) ? 68 : (index === 6) ? 156 : (index === 8) ? 200 : (index === 10) ? 244 : 0;
+          const btn = document.createElement('button');
+          btn.className = 'absolute w-5 sm:w-7 h-3/5 rounded-b transition-all border border-black bg-neutral-900 hover:bg-neutral-800';
+          btn.style.left = `${leftOffset}px`;
+          btn.style.zIndex = '10';
+          btn.style.boxShadow = '0 4px 6px -1px rgba(0,0,0,0.5)';
+          btn.innerHTML = `<span class="text-[7px] font-bold text-white text-center absolute bottom-1 left-0 right-0">${note.label}</span>`;
+          btn.onclick = (e) => {
+            triggerPhysicalPlay(btn, selectedInst.audioStyle, selectedInst.baseFreq, note.mult, true);
+          };
+          innerKeys.appendChild(btn);
+        });
 
-      outerDiv.appendChild(stringsBlock);
-      outerDiv.innerHTML += `<p class="text-[10px] text-slate-500 text-center italic">Touch dynamic nodes to simulate physical plucking & bowing tension intervals.</p>`;
-      container.appendChild(outerDiv);
+        keyboardWrap.appendChild(innerKeys);
+        outerDiv.appendChild(keyboardWrap);
+        outerDiv.innerHTML += `<p class="text-[9px] text-slate-500 text-center italic">Chromatic key architecture. Touch nodes to play dynamic pitches.</p>`;
+        container.appendChild(outerDiv);
 
-    } else if (selectedInst.category === 'Brass' || selectedInst.category === 'Woodwinds') {
-      const outerDiv = document.createElement('div');
-      outerDiv.className = 'space-y-4';
+      } else if (selectedInst.category === 'Strings') {
+        const outerDiv = document.createElement('div');
+        outerDiv.className = 'space-y-3';
 
-      const gridBlock = document.createElement('div');
-      gridBlock.className = 'bg-slate-950 p-4 rounded-xl border border-slate-800';
+        const stringsBlock = document.createElement('div');
+        stringsBlock.className = 'bg-slate-950/80 p-3 rounded-xl border border-slate-850 flex flex-col gap-2 relative overflow-hidden';
+        
+        STRING_CONFIG.forEach((str, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 relative z-10';
+          
+          let fretButtons = '';
+          [1.0, 1.25, 1.5, 1.75].map((fretMult, fIdx) => {
+            const label = fIdx === 0 ? 'Open' : `Fret ${fIdx}`;
+            fretButtons += `
+              <button onclick="pluckString(${idx}, ${str.mult * fretMult}, this)" class="px-2 py-0.5 bg-slate-900 hover:bg-slate-850 border border-slate-800 text-[9px] font-extrabold text-amber-500 hover:border-amber-500/30 transition-all active:scale-95">
+                ${label}
+              </button>
+            `;
+          });
 
-      const buttonsWrap = document.createElement('div');
-      buttonsWrap.className = 'grid grid-cols-4 sm:grid-cols-8 gap-2';
+          row.innerHTML = `
+            <span class="text-[9px] font-extrabold text-slate-500 w-16 uppercase">${str.name}</span>
+            <div class="flex-1 relative h-5 flex items-center">
+              <div id="string-line-${idx}" class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-amber-400 via-yellow-250 to-amber-600 rounded-full transition-all opacity-80"></div>
+            </div>
+            <div class="flex gap-1">${fretButtons}</div>
+          `;
+          stringsBlock.appendChild(row);
+        });
 
-      ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].forEach((noteLabel, i) => {
-        const mult = i === 7 ? 2.0 : 1.0 + (i * 0.14);
-        const btn = document.createElement('button');
-        btn.className = 'p-3 rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-300 transition-all flex flex-col items-center gap-1 active:scale-95';
-        btn.innerHTML = `
-          <div class="w-3.5 h-3.5 rounded-full border-2 border-slate-700 transition-colors bg-transparent"></div>
-          <span class="text-xs font-bold">${noteLabel}</span>
-        `;
-        btn.onclick = () => {
-          const indicators = btn.querySelector('div');
-          indicators.classList.add('bg-amber-400', 'border-amber-400');
-          triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, mult, noteLabel);
-          setTimeout(() => {
-            indicators.classList.remove('bg-amber-400', 'border-amber-400');
-          }, 300);
-        };
-        buttonsWrap.appendChild(btn);
-      });
+        outerDiv.appendChild(stringsBlock);
+        outerDiv.innerHTML += `<p class="text-[9px] text-slate-500 text-center italic">Touch fret nodes to plucking standard interval bowing registers.</p>`;
+        container.appendChild(outerDiv);
 
-      gridBlock.appendChild(buttonsWrap);
-      outerDiv.appendChild(gridBlock);
-      outerDiv.innerHTML += `<p class="text-[10px] text-slate-500 text-center italic">Interactive open wind holes. Tap pads to regulate column resonance and pitch harmonics.</p>`;
-      container.appendChild(outerDiv);
+      } else if (selectedInst.category === 'Brass' || selectedInst.category === 'Woodwinds') {
+        const outerDiv = document.createElement('div');
+        outerDiv.className = 'space-y-3';
 
-    } else if (selectedInst.category === 'Percussion') {
-      const outerDiv = document.createElement('div');
-      outerDiv.className = 'space-y-4';
+        const gridBlock = document.createElement('div');
+        gridBlock.className = 'bg-slate-950/80 p-3 rounded-xl border border-slate-850';
 
-      if (selectedInst.id === 'xylophone') {
-        const xyBlock = document.createElement('div');
-        xyBlock.className = 'bg-slate-950 p-4 rounded-xl border border-slate-800';
-
-        const keysWrap = document.createElement('div');
-        keysWrap.className = 'flex justify-center gap-2.5 overflow-x-auto py-2';
+        const buttonsWrap = document.createElement('div');
+        buttonsWrap.className = 'grid grid-cols-4 sm:grid-cols-8 gap-1.5';
 
         ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].forEach((noteLabel, i) => {
-          const mult = 1.0 + (i * 0.125);
-          const barHeightClass = i === 0 ? 'h-24' : i === 1 ? 'h-22' : i === 2 ? 'h-20' : i === 3 ? 'h-18' : i === 4 ? 'h-16' : i === 5 ? 'h-14' : i === 6 ? 'h-12' : 'h-10';
+          const mult = i === 7 ? 2.0 : 1.0 + (i * 0.14);
           const btn = document.createElement('button');
-          btn.className = `w-10 sm:w-12 rounded-b-md border border-amber-955 bg-amber-900 text-amber-200 hover:bg-amber-850 transition-all flex flex-col justify-end pb-2 items-center ${barHeightClass} active:translate-y-1`;
+          btn.className = 'p-2 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-850 text-slate-350 transition-all flex flex-col items-center gap-1 active:scale-95';
           btn.innerHTML = `
-            <div class="w-1.5 h-1.5 rounded-full bg-slate-950/60 mb-2"></div>
+            <div class="w-2.5 h-2.5 rounded-full border-2 border-slate-700 transition-colors bg-transparent"></div>
             <span class="text-[10px] font-extrabold">${noteLabel}</span>
           `;
           btn.onclick = () => {
-            btn.classList.add('bg-rose-500', 'border-rose-400');
+            const indicators = btn.querySelector('div');
+            indicators.classList.add('bg-amber-400', 'border-amber-400');
             triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, mult, noteLabel);
             setTimeout(() => {
-              btn.classList.remove('bg-rose-500', 'border-rose-400');
+              indicators.classList.remove('bg-amber-400', 'border-amber-400');
             }, 300);
           };
-          keysWrap.appendChild(btn);
+          buttonsWrap.appendChild(btn);
         });
 
-        xyBlock.appendChild(keysWrap);
-        outerDiv.appendChild(xyBlock);
-      } else {
-        const padsWrap = document.createElement('div');
-        padsWrap.className = 'grid grid-cols-2 sm:grid-cols-4 gap-3';
-        
-        PERCUSSION_PADS.forEach((pad, idx) => {
-          const btn = document.createElement('button');
-          btn.className = 'p-4 rounded-xl border border-slate-800/80 bg-slate-900 hover:bg-slate-850 text-slate-300 text-center transition-all flex flex-col items-center gap-1.5 active:scale-95';
-          btn.innerHTML = `
-            <div class="w-6 h-6 rounded-full border border-slate-700 bg-slate-950 flex items-center justify-center">
-              <span class="text-xs text-rose-500">🥁</span>
-            </div>
-            <span class="text-xs font-bold block">${pad.name}</span>
-            <span class="text-[9px] text-slate-500 uppercase tracking-widest">${pad.pitchLabel}</span>
-          `;
-          btn.onclick = () => {
-            btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
-            playInstrumentAudio(selectedInst.audioStyle, selectedInst.baseFreq * pad.mult);
-            setTimeout(() => {
-              btn.classList.remove('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
-            }, 300);
-          };
-          padsWrap.appendChild(btn);
-        });
-        outerDiv.appendChild(padsWrap);
-      }
-      outerDiv.innerHTML += `<p class="text-[10px] text-slate-500 text-center italic mt-2">Pads trigger dynamic mallet impact resonance sweeps.</p>`;
-      container.appendChild(outerDiv);
-    }
-  }
+        gridBlock.appendChild(buttonsWrap);
+        outerDiv.appendChild(gridBlock);
+        outerDiv.innerHTML += `<p class="text-[9px] text-slate-500 text-center italic">Open wind ports. Tap pads to regulate column resonance and pitches.</p>`;
+        container.appendChild(outerDiv);
 
-  function triggerPhysicalPlay(element, audioStyle, baseFreq, mult) {
-    element.classList.add('bg-amber-400', 'translate-y-0.5');
-    element.classList.remove('bg-white', 'hover:bg-neutral-100');
-    playInstrumentAudio(audioStyle, baseFreq * mult);
-    setTimeout(() => {
-      element.classList.remove('bg-amber-400', 'translate-y-0.5');
-      element.classList.add('bg-white', 'hover:bg-neutral-100');
-    }, 250);
-  }
+      } else if (selectedInst.category === 'Percussion') {
+        const outerDiv = document.createElement('div');
+        outerDiv.className = 'space-y-3';
 
-  function pluckString(index, mult, buttonElement) {
-    const stringLine = document.getElementById(`string-line-${index}`);
-    if (stringLine) {
-      stringLine.classList.add('string-vibrate');
-      setTimeout(() => stringLine.classList.remove('string-vibrate'), 350);
-    }
-    playInstrumentAudio(selectedInst.audioStyle, selectedInst.baseFreq * mult);
-  }
+        if (selectedInst.id === 'xylophone') {
+          const xyBlock = document.createElement('div');
+          xyBlock.className = 'bg-slate-950 p-3 rounded-xl border border-slate-850';
 
-  function triggerKeyboardNote(audioStyle, baseFreq, multiplier, noteName) {
-    const targetFreq = baseFreq * multiplier;
-    playInstrumentAudio(audioStyle, targetFreq);
-  }
+          const keysWrap = document.createElement('div');
+          keysWrap.className = 'flex justify-center gap-2 overflow-x-auto py-1';
 
-  // ==========================================
-  // TAB 2: EAR TRAINING RENDERING
-  // ==========================================
-  function renderEarArena() {
-    const practiceScoreEl = document.getElementById('practice-score');
-    const practiceAccuracyEl = document.getElementById('practice-accuracy');
-    const practiceStreakEl = document.getElementById('practice-streak');
-    
-    if (practiceScoreEl) {
-      practiceScoreEl.innerHTML = `${earScore} <span class="text-xs text-slate-500 font-medium">/ ${earAttempts}</span>`;
-    }
-    if (practiceAccuracyEl) {
-      practiceAccuracyEl.textContent = `${earAttempts > 0 ? Math.round((earScore / earAttempts) * 100) : 0}%`;
-    }
-    if (practiceStreakEl) {
-      practiceStreakEl.textContent = `🔥 ${earStreak}`;
-    }
-  }
+          ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C2'].forEach((noteLabel, i) => {
+            const mult = 1.0 + (i * 0.125);
+            const barHeightClass = i === 0 ? 'h-20' : i === 1 ? 'h-19' : i === 2 ? 'h-18' : i === 3 ? 'h-17' : i === 4 ? 'h-16' : i === 5 ? 'h-15' : i === 6 ? 'h-14' : 'h-13';
+            const btn = document.createElement('button');
+            btn.className = `w-9 sm:w-11 rounded-b-md border border-amber-955 bg-amber-900 text-amber-200 hover:bg-amber-850 transition-all flex flex-col justify-end pb-1.5 items-center ${barHeightClass} active:translate-y-1`;
+            btn.innerHTML = `
+              <div class="w-1.5 h-1.5 rounded-full bg-slate-950/60 mb-2"></div>
+              <span class="text-[9px] font-extrabold">${noteLabel}</span>
+            `;
+            btn.onclick = () => {
+              btn.classList.add('bg-rose-500', 'border-rose-400');
+              triggerKeyboardNote(selectedInst.audioStyle, selectedInst.baseFreq, mult, noteLabel);
+              setTimeout(() => {
+                btn.classList.remove('bg-rose-500', 'border-rose-400');
+              }, 300);
+            };
+            keysWrap.appendChild(btn);
+          });
 
-  // ==========================================
-  // TAB 3: FLASHCARDS RENDERING
-  // ==========================================
-  function renderFlashcardGym() {
-    const flashScoreEl = document.getElementById('flash-score');
-    const flashAccuracyEl = document.getElementById('flash-accuracy');
-    const flashStreakEl = document.getElementById('flash-streak');
-
-    if (flashScoreEl) {
-      flashScoreEl.innerHTML = `${flashScore} <span class="text-xs text-slate-500 font-medium">/ ${flashAttempts}</span>`;
-    }
-    if (flashAccuracyEl) {
-      flashAccuracyEl.textContent = `${flashAttempts > 0 ? Math.round((flashScore / flashAttempts) * 100) : 0}%`;
-    }
-    if (flashStreakEl) {
-      flashStreakEl.textContent = `⚡ ${flashStreak}`;
-    }
-  }
-
-  // ==========================================
-  // TAB 2: EAR TRAINING LOGIC
-  // ==========================================
-  function startNewPracticeQuestion() {
-    earQuizState = 'playing';
-    userEarSelection = null;
-    earShowHint = false;
-
-    // Pick random target
-    const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
-    targetInstrument = INSTRUMENTS_DATA[randomIndex];
-
-    // Pick options (including target + 2 other unique ones)
-    const optionsSet = new Set([targetInstrument.id]);
-    while (optionsSet.size < 3) {
-      const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
-      optionsSet.add(INSTRUMENTS_DATA[optionIndex].id);
-    }
-
-    earOptions = Array.from(optionsSet)
-      .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
-      .sort(() => Math.random() - 0.5);
-
-    // Reset components view
-    const playBtn = document.getElementById('practice-play-btn');
-    const hintText = document.getElementById('practice-hint-text');
-    const hintBtn = document.getElementById('practice-hint-btn');
-    const feedbackPanel = document.getElementById('practice-feedback-panel');
-
-    if (playBtn) {
-      playBtn.className = "w-32 h-32 rounded-full border border-slate-800 bg-slate-950/80 hover:bg-slate-950 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 shadow-xl group relative";
-    }
-    if (hintText) hintText.classList.add('hidden');
-    if (hintBtn) hintBtn.classList.remove('hidden');
-    if (feedbackPanel) feedbackPanel.classList.add('hidden');
-
-    renderPracticeOptions();
-    renderEarArena();
-    
-    // Play target audio
-    setTimeout(() => {
-      replayTargetAudio();
-    }, 300);
-  }
-
-  function replayTargetAudio() {
-    if (!targetInstrument) return;
-    synthInstance.playNote(targetInstrument.audioStyle, targetInstrument.baseFreq);
-    
-    // Animate visualizer state
-    const wave = document.getElementById('practice-wave-anim');
-    if (wave) {
-      wave.classList.remove('opacity-0');
-      setTimeout(() => wave.classList.add('opacity-0'), 950);
-    }
-  }
-
-  function renderPracticeOptions() {
-    const container = document.getElementById('practice-options');
-    if (!container) return;
-    container.innerHTML = '';
-    earOptions.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = "p-4 bg-slate-950/80 hover:bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 rounded-2xl text-center flex flex-col items-center justify-center gap-2 group relative overflow-hidden transition-all duration-300";
-      btn.innerHTML = `
-        <span class="text-sm font-semibold tracking-wide block">${opt.name}</span>
-        <span class="text-[10px] text-slate-500 uppercase tracking-widest block">${opt.category}</span>
-      `;
-      btn.onclick = () => checkPracticeAnswer(opt.id, btn);
-      container.appendChild(btn);
-    });
-  }
-
-  function checkPracticeAnswer(selectedId, btnElement) {
-    if (earQuizState === 'answered') return;
-    earQuizState = 'answered';
-    userEarSelection = selectedId;
-    earAttempts++;
-
-    const feedbackMsg = document.getElementById('practice-feedback-msg');
-    const factTitle = document.getElementById('practice-fact-title');
-    const factText = document.getElementById('practice-fact-text');
-    const feedbackPanel = document.getElementById('practice-feedback-panel');
-    const hintBtn = document.getElementById('practice-hint-btn');
-
-    const isCorrect = selectedId === targetInstrument.id;
-    if (isCorrect) {
-      earScore++;
-      earStreak++;
-      if (feedbackMsg) {
-        feedbackMsg.className = "text-lg font-black text-emerald-400";
-        feedbackMsg.textContent = "Correct! Amazing ears! 🎉";
-      }
-    } else {
-      earStreak = 0;
-      if (feedbackMsg) {
-        feedbackMsg.className = "text-lg font-black text-rose-400";
-        feedbackMsg.textContent = `Oops! That's incorrect. It was actually the ${targetInstrument.name}. 🎵`;
-      }
-      // Play error buzzer sound dynamically
-      playInstrumentAudio('error', 100);
-    }
-
-    // Reveal options
-    const container = document.getElementById('practice-options');
-    if (container) {
-      container.querySelectorAll('button').forEach((btn, index) => {
-        const opt = earOptions[index];
-        btn.disabled = true;
-        if (opt.id === targetInstrument.id) {
-          btn.className = "p-4 bg-emerald-500/10 border-emerald-500 text-emerald-400 font-semibold rounded-2xl text-center flex flex-col items-center justify-center gap-2 relative overflow-hidden";
-        } else if (opt.id === selectedId) {
-          btn.className = "p-4 bg-rose-500/10 border-rose-500/50 text-rose-400 rounded-2xl text-center flex flex-col items-center justify-center gap-2 relative overflow-hidden";
+          xyBlock.appendChild(keysWrap);
+          outerDiv.appendChild(xyBlock);
         } else {
-          btn.className = "p-4 bg-slate-950/40 border-slate-800/40 text-slate-600 opacity-60 cursor-not-allowed rounded-2xl text-center flex flex-col items-center justify-center gap-2 relative overflow-hidden";
+          const padsWrap = document.createElement('div');
+          padsWrap.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2';
+          
+          PERCUSSION_PADS.forEach((pad, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'p-3 rounded-xl border border-slate-850 bg-slate-900 hover:bg-slate-850 text-slate-350 text-center transition-all flex flex-col items-center gap-1 active:scale-95';
+            btn.innerHTML = `
+              <div class="w-5 h-5 rounded-full border border-slate-800 bg-slate-950 flex items-center justify-center">
+                <span class="text-[10px] text-rose-500">🥁</span>
+              </div>
+              <span class="text-[10px] font-extrabold block truncate w-full">${pad.name}</span>
+              <span class="text-[8px] text-slate-500 uppercase tracking-wider block">${pad.pitchLabel}</span>
+            `;
+            btn.onclick = () => {
+              btn.classList.add('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
+              playInstrumentAudio(selectedInst.audioStyle, selectedInst.baseFreq * pad.mult);
+              setTimeout(() => {
+                btn.classList.remove('bg-rose-500/20', 'border-rose-500', 'text-rose-400');
+              }, 300);
+            };
+            padsWrap.appendChild(btn);
+          });
+          outerDiv.appendChild(padsWrap);
         }
+        outerDiv.innerHTML += `<p class="text-[9px] text-slate-500 text-center italic animate-fadeIn">Pads trigger dynamic mallet impact resonance sweeps.</p>`;
+        container.appendChild(outerDiv);
+      }
+    }
+
+    function triggerPhysicalPlay(element, audioStyle, baseFreq, mult, isBlackKey) {
+      element.classList.add('bg-amber-400', 'translate-y-0.5');
+      if (isBlackKey) {
+        element.classList.remove('bg-neutral-900', 'hover:bg-neutral-800');
+      } else {
+        element.classList.remove('bg-white', 'hover:bg-neutral-100');
+      }
+      
+      playInstrumentAudio(audioStyle, baseFreq * mult);
+      
+      setTimeout(() => {
+        element.classList.remove('bg-amber-400', 'translate-y-0.5');
+        if (isBlackKey) {
+          element.classList.add('bg-neutral-900', 'hover:bg-neutral-800');
+        } else {
+          element.classList.add('bg-white', 'hover:bg-neutral-100');
+        }
+      }, 250);
+    }
+
+    function pluckString(index, mult, buttonElement) {
+      const stringLine = document.getElementById(`string-line-${index}`);
+      if (stringLine) {
+        stringLine.classList.add('string-active-vibration');
+        setTimeout(() => stringLine.classList.remove('string-active-vibration'), 350);
+      }
+      playInstrumentAudio(selectedInst.audioStyle, selectedInst.baseFreq * mult);
+    }
+
+    function triggerKeyboardNote(audioStyle, baseFreq, multiplier, noteName) {
+      const targetFreq = baseFreq * multiplier;
+      playInstrumentAudio(audioStyle, targetFreq);
+    }
+
+    // ==========================================
+    // TAB 2: EAR TRAINING RENDERING & LOGIC
+    // ==========================================
+    function renderEarArena() {
+      const practiceScoreEl = document.getElementById('practice-score');
+      const practiceAccuracyEl = document.getElementById('practice-accuracy');
+      const practiceStreakEl = document.getElementById('practice-streak');
+      
+      if (practiceScoreEl) {
+        practiceScoreEl.innerHTML = `${earScore} <span class="text-xs text-slate-500 font-medium">/ ${earAttempts}</span>`;
+      }
+      if (practiceAccuracyEl) {
+        practiceAccuracyEl.textContent = `${earAttempts > 0 ? Math.round((earScore / earAttempts) * 100) : 0}%`;
+      }
+      if (practiceStreakEl) {
+        practiceStreakEl.textContent = `🔥 ${earStreak}`;
+      }
+    }
+
+    function startNewPracticeQuestion() {
+      earQuizState = 'playing';
+      userEarSelection = null;
+      earShowHint = false;
+
+      const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+      targetInstrument = INSTRUMENTS_DATA[randomIndex];
+
+      const optionsSet = new Set([targetInstrument.id]);
+      while (optionsSet.size < 3) {
+        const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+        optionsSet.add(INSTRUMENTS_DATA[optionIndex].id);
+      }
+
+      earOptions = Array.from(optionsSet)
+        .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
+        .sort(() => Math.random() - 0.5);
+
+      const playBtn = document.getElementById('practice-play-btn');
+      const hintText = document.getElementById('practice-hint-text');
+      const hintBtn = document.getElementById('practice-hint-btn');
+      const feedbackPanel = document.getElementById('practice-feedback-panel');
+
+      if (playBtn) {
+        playBtn.className = "w-20 h-24 rounded-2xl border border-slate-800 bg-slate-950/80 hover:bg-slate-950 hover:border-amber-500/30 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 active:scale-95 shadow-xl group relative";
+      }
+      if (hintText) hintText.classList.add('hidden');
+      if (hintBtn) hintBtn.classList.remove('hidden');
+      if (feedbackPanel) feedbackPanel.classList.add('hidden');
+
+      renderPracticeOptions();
+      renderEarArena();
+      
+      setTimeout(() => {
+        replayTargetAudio();
+      }, 300);
+    }
+
+    function replayTargetAudio() {
+      if (!targetInstrument) return;
+      synthInstance.playNote(targetInstrument.audioStyle, targetInstrument.baseFreq);
+      
+      const wave = document.getElementById('practice-wave-anim');
+      if (wave) {
+        wave.classList.remove('opacity-0');
+        setTimeout(() => wave.classList.add('opacity-0'), 950);
+      }
+    }
+
+    function renderPracticeOptions() {
+      const container = document.getElementById('practice-options');
+      if (!container) return;
+      container.innerHTML = '';
+      earOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "p-3.5 bg-slate-950/80 hover:bg-slate-950 border border-slate-850 hover:border-slate-800 text-slate-350 rounded-xl text-center flex flex-col items-center justify-center gap-0.5 group relative overflow-hidden transition-all duration-200";
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold tracking-wide block">${opt.name}</span>
+          <span class="text-[8px] text-slate-500 uppercase tracking-widest block">${opt.category}</span>
+        `;
+        btn.onclick = () => checkPracticeAnswer(opt.id, btn);
+        container.appendChild(btn);
       });
     }
 
-    // Populate fact panel
-    if (factTitle) factTitle.textContent = `About the ${targetInstrument.name}:`;
-    if (factText) factText.textContent = `Did you know? ${targetInstrument.facts[0]}`;
-    
-    // Show panel
-    if (feedbackPanel) feedbackPanel.classList.remove('hidden');
-    if (hintBtn) hintBtn.classList.add('hidden');
+    function checkPracticeAnswer(selectedId, btnElement) {
+      if (earQuizState === 'answered') return;
+      earQuizState = 'answered';
+      userEarSelection = selectedId;
+      earAttempts++;
 
-    updateEarStats();
-  }
+      const feedbackMsg = document.getElementById('practice-feedback-msg');
+      const factTitle = document.getElementById('practice-fact-title');
+      const factText = document.getElementById('practice-fact-text');
+      const feedbackPanel = document.getElementById('practice-feedback-panel');
+      const hintBtn = document.getElementById('practice-hint-btn');
 
-  function revealPracticeHint() {
-    const hintText = document.getElementById('practice-hint-text');
-    const hintBtn = document.getElementById('practice-hint-btn');
-    if (hintText) {
-      hintText.textContent = targetInstrument.description;
-      hintText.classList.remove('hidden');
-    }
-    if (hintBtn) hintBtn.classList.add('hidden');
-  }
-
-  function nextPracticeQuestion() {
-    startNewPracticeQuestion();
-  }
-
-  function updateEarStats() {
-    renderEarArena();
-  }
-
-
-  // ==========================================
-  // TAB 3: FLASHCARDS LOGIC
-  // ==========================================
-  function startNewFlashcardQuestion() {
-    flashQuizState = 'playing';
-    userFlashSelection = null;
-
-    // Pick random target
-    const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
-    targetFlashInst = INSTRUMENTS_DATA[randomIndex];
-
-    // Pick clues
-    const types = ['description', 'fact', 'specs'];
-    clueType = types[Math.floor(Math.random() * types.length)];
-
-    // Setup options (Target + 3 other unique ones)
-    const optionsSet = new Set([targetFlashInst.id]);
-    while (optionsSet.size < 4) {
-      const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
-      optionsSet.add(INSTRUMENTS_DATA[optionIndex].id);
-    }
-
-    flashOptions = Array.from(optionsSet)
-      .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
-      .sort(() => Math.random() - 0.5);
-
-    const revealBlock = document.getElementById('flash-reveal-block');
-    const actionPanel = document.getElementById('flash-action-panel');
-    const gameplayInterface = document.getElementById('flash-gameplay-interface');
-
-    if (revealBlock) revealBlock.classList.add('hidden');
-    if (actionPanel) actionPanel.classList.add('hidden');
-    if (gameplayInterface) gameplayInterface.classList.remove('hidden');
-
-    renderFlashcardUI();
-    renderFlashcardGym();
-  }
-
-  function renderFlashcardUI() {
-    // Clue Label
-    const typeLabel = clueType === 'fact' ? 'Historical Trivia' : clueType === 'specs' ? 'Blueprint Specs' : 'Definition';
-    const clueBadge = document.getElementById('flash-clue-badge');
-    const clueTextEl = document.getElementById('flash-clue-text');
-
-    if (clueBadge) clueBadge.textContent = `Clue Type: ${typeLabel}`;
-
-    // Clue Text
-    let clueText = '';
-    if (clueType === 'description') {
-      clueText = targetFlashInst.description;
-    } else if (clueType === 'fact') {
-      clueText = `Fascinating Fact: "${targetFlashInst.facts[1] || targetFlashInst.facts[0]}"`;
-    } else {
-      clueText = `Specification Blueprint:\n• Key Materials: ${targetFlashInst.specs.material}\n• Pitch Range: ${targetFlashInst.specs.pitchRange}\n• Origin History: ${targetFlashInst.origin}`;
-    }
-    if (clueTextEl) clueTextEl.textContent = clueText;
-
-    // Options grid
-    const container = document.getElementById('flash-options');
-    if (!container) return;
-    container.innerHTML = '';
-    flashOptions.forEach(opt => {
-      const btn = document.createElement('button');
-      btn.className = "p-4 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-200 rounded-2xl text-sm font-semibold tracking-wide transition-all active:scale-98 text-left pl-6 flex justify-between items-center group";
-      btn.innerHTML = `<span>${opt.name}</span> <span class="text-xs text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">Select ➔</span>`;
-      btn.onclick = () => checkFlashcardAnswer(opt.id);
-      container.appendChild(btn);
-    });
-  }
-
-  function checkFlashcardAnswer(selectedId) {
-    if (flashQuizState === 'answered') return;
-    flashQuizState = 'answered';
-    userFlashSelection = selectedId;
-    flashAttempts++;
-
-    const feedbackTextEl = document.getElementById('flash-feedback-text');
-    const revealSvg = document.getElementById('flash-reveal-svg');
-    const revealName = document.getElementById('flash-reveal-name');
-    const revealDesc = document.getElementById('flash-reveal-desc');
-    const revealBlock = document.getElementById('flash-reveal-block');
-    const actionPanel = document.getElementById('flash-action-panel');
-    const gameplayInterface = document.getElementById('flash-gameplay-interface');
-
-    const isCorrect = selectedId === targetFlashInst.id;
-    if (isCorrect) {
-      flashScore++;
-      flashStreak++;
-      if (feedbackTextEl) {
-        feedbackTextEl.className = "text-base font-bold mb-4 text-emerald-400";
-        feedbackTextEl.textContent = "Spectacular Knowledge! 🎉";
+      const isCorrect = selectedId === targetInstrument.id;
+      if (isCorrect) {
+        earScore++;
+        earStreak++;
+        if (feedbackMsg) {
+          feedbackMsg.className = "text-sm font-black text-emerald-400";
+          feedbackMsg.textContent = "Correct! Amazing ears! 🎉";
+        }
+        playInstrumentAudio('success', 440);
+      } else {
+        earStreak = 0;
+        if (feedbackMsg) {
+          feedbackMsg.className = "text-sm font-black text-rose-450";
+          feedbackMsg.textContent = `Oops! That's incorrect. It was actually the ${targetInstrument.name}. 🎵`;
+        }
+        playInstrumentAudio('error', 100);
       }
-      playInstrumentAudio(targetFlashInst.audioStyle, targetFlashInst.baseFreq);
-    } else {
-      flashStreak = 0;
-      if (feedbackTextEl) {
-        feedbackTextEl.className = "text-base font-bold mb-4 text-rose-400";
-        feedbackTextEl.textContent = `Not quite! The correct answer was the ${targetFlashInst.name}.`;
+
+      const container = document.getElementById('practice-options');
+      if (container) {
+        container.querySelectorAll('button').forEach((btn, index) => {
+          const opt = earOptions[index];
+          btn.disabled = true;
+          if (opt.id === targetInstrument.id) {
+            btn.className = "p-3.5 bg-emerald-500/10 border-emerald-500 text-emerald-450 font-extrabold rounded-xl text-center flex flex-col items-center justify-center gap-0.5 relative overflow-hidden";
+          } else if (opt.id === selectedId) {
+            btn.className = "p-3.5 bg-rose-500/10 border-rose-550/50 text-rose-400 font-extrabold rounded-xl text-center flex flex-col items-center justify-center gap-0.5 relative overflow-hidden";
+          } else {
+            btn.className = "p-3.5 bg-slate-950/40 border-slate-900 text-slate-650 opacity-40 cursor-not-allowed rounded-xl text-center flex flex-col items-center justify-center gap-0.5 relative overflow-hidden";
+          }
+        });
       }
-      // Play a custom low error buzzer/sliding wrong-answer noise
-      playInstrumentAudio('error', 100);
-    }
 
-    // Reveal Flashcard Back
-    if (revealSvg) revealSvg.innerHTML = targetFlashInst.renderGraphic();
-    if (revealName) revealName.textContent = targetFlashInst.name;
-    if (revealDesc) {
-      revealDesc.innerHTML = `${targetFlashInst.name} is a <strong>${targetFlashInst.category}</strong> (${targetFlashInst.family}) instrument originating from <strong>${targetFlashInst.origin}</strong> tuned at ${targetFlashInst.baseFreq}Hz.`;
-    }
-    
-    if (revealBlock) revealBlock.classList.remove('hidden');
-    if (actionPanel) actionPanel.classList.remove('hidden');
-    if (gameplayInterface) gameplayInterface.classList.add('hidden');
-
-    updateFlashStats();
-  }
-
-  function nextFlashcardQuestion() {
-    startNewFlashcardQuestion();
-  }
-
-  // Add the "error" sound synthesis function to SoundSynth switches
-  const originalPlayNote = SoundSynth.prototype.playNote;
-  SoundSynth.prototype.playNote = function(type, freq = 440) {
-    this.init();
-    const now = this.ctx.currentTime;
-    
-    if (type === 'error') {
-      const masterGain = this.ctx.createGain();
-      masterGain.gain.setValueAtTime(0, now);
-      masterGain.connect(this.ctx.destination);
-
-      const osc1 = this.ctx.createOscillator();
-      const osc2 = this.ctx.createOscillator();
-      osc1.type = 'sawtooth';
-      osc2.type = 'sawtooth';
+      if (factTitle) factTitle.textContent = `About the ${targetInstrument.name}:`;
+      if (factText) factText.textContent = `Did you know? ${targetInstrument.facts[0]}`;
       
-      // Detuned, low sliding pitch buzzer sound
-      osc1.frequency.setValueAtTime(140, now);
-      osc1.frequency.linearRampToValueAtTime(95, now + 0.35);
-      osc2.frequency.setValueAtTime(142.5, now);
-      osc2.frequency.linearRampToValueAtTime(97.5, now + 0.35);
+      if (feedbackPanel) feedbackPanel.classList.remove('hidden');
+      if (hintBtn) hintBtn.classList.add('hidden');
 
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(450, now);
-
-      osc1.connect(filter);
-      osc2.connect(filter);
-      filter.connect(masterGain);
-
-      masterGain.gain.setValueAtTime(0, now);
-      masterGain.gain.linearRampToValueAtTime(0.45, now + 0.04);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 0.4);
-      osc2.stop(now + 0.4);
-      return;
+      updateEarStats();
     }
-    
-    // Fall back to the default instrument synths
-    originalPlayNote.call(this, type, freq);
-  };
 
-  function updateFlashStats() {
-    renderFlashcardGym();
-  }
+    function revealPracticeHint() {
+      const hintText = document.getElementById('practice-hint-text');
+      const hintBtn = document.getElementById('practice-hint-btn');
+      if (hintText) {
+        hintText.textContent = targetInstrument.description;
+        hintText.classList.remove('hidden');
+      }
+      if (hintBtn) hintBtn.classList.add('hidden');
+    }
 
-  // ==========================================
-  // INITIALIZATION ON WINDOW LOAD
-  // ==========================================
-  const categories = ['All', 'Strings', 'Woodwinds', 'Brass', 'Percussion', 'Keyboards'];
+    function updateEarStats() {
+      renderEarArena();
+    }
 
-  window.onload = function() {
-    rerender();
-    lucide.createIcons();
-  };
+    // ==========================================
+    // TAB 3: FLASHCARDS RENDERING & LOGIC
+    // ==========================================
+    function renderFlashcardGym() {
+      const flashScoreEl = document.getElementById('flash-score');
+      const flashAccuracyEl = document.getElementById('flash-accuracy');
+      const flashStreakEl = document.getElementById('flash-streak');
 
-  // Helper switch tab utility
-  window.switchTab = switchTab;
-  window.replayTargetAudio = replayTargetAudio;
-  window.checkPracticeAnswer = checkPracticeAnswer;
-  window.revealPracticeHint = revealPracticeHint;
-  window.nextPracticeQuestion = nextPracticeQuestion;
-  window.nextFlashcardQuestion = nextFlashcardQuestion;
-  window.pluckString = pluckString;
-  window.triggerKeyboardNote = triggerKeyboardNote;
-</script>
+      if (flashScoreEl) {
+        flashScoreEl.innerHTML = `${flashScore} <span class="text-xs text-slate-500 font-medium">/ ${flashAttempts}</span>`;
+      }
+      if (flashAccuracyEl) {
+        flashAccuracyEl.textContent = `${flashAttempts > 0 ? Math.round((flashScore / flashAttempts) * 100) : 0}%`;
+      }
+      if (flashStreakEl) {
+        flashStreakEl.textContent = `⚡ ${flashStreak}`;
+      }
+    }
+
+    function startNewFlashcardQuestion() {
+      flashQuizState = 'playing';
+      userFlashSelection = null;
+
+      const randomIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+      targetFlashInst = INSTRUMENTS_DATA[randomIndex];
+
+      const types = ['description', 'fact', 'specs'];
+      clueType = types[Math.floor(Math.random() * types.length)];
+
+      const optionsSet = new Set([targetFlashInst.id]);
+      while (optionsSet.size < 4) {
+        const optionIndex = Math.floor(Math.random() * INSTRUMENTS_DATA.length);
+        optionsSet.add(keyboardLookupId(optionIndex));
+      }
+
+      function keyboardLookupId(index) {
+        return INSTRUMENTS_DATA[index].id;
+      }
+
+      flashOptions = Array.from(optionsSet)
+        .map(id => INSTRUMENTS_DATA.find(i => i.id === id))
+        .sort(() => Math.random() - 0.5);
+
+      const revealBlock = document.getElementById('flash-reveal-block');
+      const actionPanel = document.getElementById('flash-action-panel');
+      const gameplayInterface = document.getElementById('flash-gameplay-interface');
+
+      if (revealBlock) revealBlock.classList.add('hidden');
+      if (actionPanel) actionPanel.classList.add('hidden');
+      if (gameplayInterface) gameplayInterface.classList.remove('hidden');
+
+      renderFlashcardUI();
+      renderFlashcardGym();
+    }
+
+    function renderFlashcardUI() {
+      const typeLabel = clueType === 'fact' ? 'Historical Trivia' : clueType === 'specs' ? 'Blueprint Specs' : 'Definition';
+      const clueBadge = document.getElementById('flash-clue-badge');
+      const clueTextEl = document.getElementById('flash-clue-text');
+
+      if (clueBadge) clueBadge.textContent = `Clue: ${typeLabel}`;
+
+      let clueText = '';
+      if (clueType === 'description') {
+        clueText = targetFlashInst.description;
+      } else if (clueType === 'fact') {
+        clueText = `Historical Fact Detail: "${targetFlashInst.facts[1] || targetFlashInst.facts[0]}"`;
+      } else {
+        clueText = `Structural Specs:\n• Primary materials: ${targetFlashInst.specs.material}\n• Pitch registers: ${targetFlashInst.specs.pitchRange}\n• Root history: ${targetFlashInst.origin}`;
+      }
+      if (clueTextEl) clueTextEl.textContent = clueText;
+
+      const container = document.getElementById('flash-options');
+      if (!container) return;
+      container.innerHTML = '';
+      flashOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "w-full p-3.5 bg-slate-950/80 hover:bg-slate-900 border border-slate-850 hover:border-slate-800 text-slate-200 rounded-xl text-xs font-bold tracking-wide transition-all active:scale-98 text-left px-5 flex justify-between items-center group";
+        btn.innerHTML = `<span>${opt.name}</span> <span class="text-[10px] text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity">CHOOSE ➔</span>`;
+        btn.onclick = () => checkFlashcardAnswer(opt.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function checkFlashcardAnswer(selectedId) {
+      if (flashQuizState === 'answered') return;
+      flashQuizState = 'answered';
+      userFlashSelection = selectedId;
+      flashAttempts++;
+
+      const feedbackTextEl = document.getElementById('flash-feedback-text');
+      const revealSvg = document.getElementById('flash-reveal-svg');
+      const revealName = document.getElementById('flash-reveal-name');
+      const revealDesc = document.getElementById('flash-reveal-desc');
+      const revealBlock = document.getElementById('flash-reveal-block');
+      const actionPanel = document.getElementById('flash-action-panel');
+      const gameplayInterface = document.getElementById('flash-gameplay-interface');
+
+      const isCorrect = selectedId === targetFlashInst.id;
+      if (isCorrect) {
+        flashScore++;
+        flashStreak++;
+        if (feedbackTextEl) {
+          feedbackTextEl.className = "text-sm font-bold text-emerald-400";
+          feedbackTextEl.textContent = "Spectacular Knowledge! 🎉";
+        }
+        playInstrumentAudio('success', 440);
+      } else {
+        flashStreak = 0;
+        if (feedbackTextEl) {
+          feedbackTextEl.className = "text-sm font-bold text-rose-450";
+          feedbackTextEl.textContent = `Not quite! The correct answer was the ${targetFlashInst.name}.`;
+        }
+        playInstrumentAudio('error', 100);
+      }
+
+      if (revealSvg) revealSvg.innerHTML = targetFlashInst.renderGraphic();
+      if (revealName) revealName.textContent = targetFlashInst.name;
+      if (revealDesc) {
+        revealDesc.innerHTML = `${targetFlashInst.name} is a <strong>${targetFlashInst.category}</strong> (${targetFlashInst.family}) instrument originating from <strong>${targetFlashInst.origin}</strong> tuned at ${targetFlashInst.baseFreq}Hz.`;
+      }
+      
+      if (revealBlock) revealBlock.classList.remove('hidden');
+      if (actionPanel) actionPanel.classList.remove('hidden');
+      if (gameplayInterface) gameplayInterface.classList.add('hidden');
+
+      updateFlashStats();
+    }
+
+    function nextFlashcardQuestion() {
+      startNewFlashcardQuestion();
+    }
+
+    function nextPracticeQuestion() {
+      startNewPracticeQuestion();
+    }
+
+    function updateFlashStats() {
+      renderFlashcardGym();
+    }
+
+    // ==========================================
+    // INITIALIZATION ON WINDOW LOAD
+    // ==========================================
+    const categories = ['All', 'Strings', 'Woodwinds', 'Brass', 'Percussion', 'Keyboards'];
+
+    window.onload = function() {
+      rerender();
+      lucide.createIcons();
+    };
+
+    // Bind core interactive functions to window scope to satisfy HTML template actions
+    window.switchTab = switchTab;
+    window.replayTargetAudio = replayTargetAudio;
+    window.checkPracticeAnswer = checkPracticeAnswer;
+    window.revealPracticeHint = revealPracticeHint;
+    window.nextPracticeQuestion = nextPracticeQuestion;
+    window.nextFlashcardQuestion = nextFlashcardQuestion;
+    window.pluckString = pluckString;
+    window.triggerKeyboardNote = triggerKeyboardNote;
+    window.playInstrumentAudio = playInstrumentAudio;
+  </script>
 </body>
 </html>
